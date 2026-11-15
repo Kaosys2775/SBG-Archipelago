@@ -1,0 +1,139 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>netstandard2.1</TargetFramework>
+        <AssemblyName>SBG-Archipelago</AssemblyName>
+        <RootNamespace>SbgArchipelago</RootNamespace>
+        <Product>SBG-Archipelago</Product>
+        <Version>0.9.0</Version>
+        <LangVersion>latest</LangVersion>
+        <RestoreAdditionalProjectSources>
+            https://api.nuget.org/v3/index.json;
+            https://nuget.bepinex.dev/v3/index.json;
+            https://nuget.samboy.dev/v3/index.json
+        </RestoreAdditionalProjectSources>
+    </PropertyGroup>
+
+    <PropertyGroup>
+        <!-- Development tooling, downloaded dependencies and the apworld live inside this folder but are not part of
+             the mod. Excluding them from every default glob (not just Compile) keeps their build outputs, such as a
+             different build of the client library, from being picked up as assembly references. -->
+        <DefaultItemExcludes>$(DefaultItemExcludes);_dev/**;_deps/**;apworld/**;tests/**;poptracker-pack/**;dist/**;scripts/**;Thunderstore/**;templates/**</DefaultItemExcludes>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="BepInEx.Analyzers" Version="1.*" PrivateAssets="all"/>
+        <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.3">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+        <PackageReference Include="BepInEx.Core" Version="5.*"/>
+        <PackageReference Include="BepInEx.PluginInfoProps" Version="2.*"/>
+        <!-- Restored only to get its path: the package also bundles an old Newtonsoft.Json (11), which must not
+             compete with the game's own (13), so just the client DLL is referenced explicitly below. -->
+        <PackageReference Include="Archipelago.MultiClient.Net" Version="6.7.1" ExcludeAssets="all" GeneratePathProperty="true"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- Publicized so patches can reach the game's private members (SetPitchInternal and similar) by name. -->
+        <Reference Include="GameAssembly" Publicize="true">
+            <HintPath>$(SUPER_BATTLE_GOLF_PATH)\Super Battle Golf_Data\Managed\GameAssembly.dll</HintPath>
+        </Reference>
+        <Reference Include="SharedAssembly" Publicize="true">
+            <HintPath>$(SUPER_BATTLE_GOLF_PATH)\Super Battle Golf_Data\Managed\SharedAssembly.dll</HintPath>
+        </Reference>
+        <Reference Include="Archipelago.MultiClient.Net">
+            <HintPath>$(PkgArchipelago_MultiClient_Net)\lib\netstandard2.0\Archipelago.MultiClient.Net.dll</HintPath>
+            <Private>true</Private>
+        </Reference>
+        <Reference Include="Eflatun.SceneReference">
+            <HintPath>$(SUPER_BATTLE_GOLF_PATH)\Super Battle Golf_Data\Managed\Eflatun.SceneReference.dll</HintPath>
+        </Reference>
+        <Reference Include="Mirror">
+            <HintPath>$(SUPER_BATTLE_GOLF_PATH)\Super Battle Golf_Data\Managed\Mirror.dll</HintPath>
+        </Reference>
+        <Reference Include="Newtonsoft.Json">
+            <HintPath>$(SUPER_BATTLE_GOLF_PATH)\Super Battle Golf_Data\Managed\Newtonsoft.Json.dll</HintPath>
+        </Reference>
+        <Reference Include="Unity.InputSystem">
+            <HintPath>$(SUPER_BATTLE_GOLF_PATH)\Super Battle Golf_Data\Managed\Unity.InputSystem.dll</HintPath>
+        </Reference>
+        <Reference Include="Unity.Localization">
+            <HintPath>$(SUPER_BATTLE_GOLF_PATH)\Super Battle Golf_Data\Managed\Unity.Localization.dll</HintPath>
+        </Reference>
+        <Reference Include="UnityEngine">
+            <HintPath>$(SUPER_BATTLE_GOLF_PATH)\Super Battle Golf_Data\Managed\UnityEngine.dll</HintPath>
+        </Reference>
+        <Reference Include="UnityEngine.CoreModule">
+            <HintPath>$(SUPER_BATTLE_GOLF_PATH)\Super Battle Golf_Data\Managed\UnityEngine.CoreModule.dll</HintPath>
+        </Reference>
+        <Reference Include="UnityEngine.IMGUIModule">
+            <HintPath>$(SUPER_BATTLE_GOLF_PATH)\Super Battle Golf_Data\Managed\UnityEngine.IMGUIModule.dll</HintPath>
+        </Reference>
+        <Reference Include="UnityEngine.PhysicsModule">
+            <HintPath>$(SUPER_BATTLE_GOLF_PATH)\Super Battle Golf_Data\Managed\UnityEngine.PhysicsModule.dll</HintPath>
+        </Reference>
+        <Reference Include="UnityEngine.TextRenderingModule">
+            <HintPath>$(SUPER_BATTLE_GOLF_PATH)\Super Battle Golf_Data\Managed\UnityEngine.TextRenderingModule.dll</HintPath>
+        </Reference>
+        <Reference Include="UnityEngine.UI">
+            <HintPath>$(SUPER_BATTLE_GOLF_PATH)\Super Battle Golf_Data\Managed\UnityEngine.UI.dll</HintPath>
+        </Reference>
+        <Reference Include="UnityEngine.UIModule">
+            <HintPath>$(SUPER_BATTLE_GOLF_PATH)\Super Battle Golf_Data\Managed\UnityEngine.UIModule.dll</HintPath>
+        </Reference>
+        <!-- Referenced only because Unity.Localization's types name a UIElements type in their signatures. -->
+        <Reference Include="UnityEngine.UIElementsModule">
+            <HintPath>$(SUPER_BATTLE_GOLF_PATH)\Super Battle Golf_Data\Managed\UnityEngine.UIElementsModule.dll</HintPath>
+        </Reference>
+    </ItemGroup>
+
+    <Target Name="CopyToPlugins" AfterTargets="Build" Condition="'$(SUPER_BATTLE_GOLF_PATH)' != ''">
+        <PropertyGroup>
+            <GamePluginDir>$(SUPER_BATTLE_GOLF_PATH)\BepInEx\plugins\SBG-Archipelago</GamePluginDir>
+            <!-- Gale loads from its own profile folder, not the game folder. -->
+            <ModManagerPluginDir>$(APPDATA)\com.kesomannen.gale\super-battle-golf\profiles\Modded\BepInEx\plugins\SBG-Archipelago</ModManagerPluginDir>
+        </PropertyGroup>
+
+        <Copy SourceFiles="$(OutputPath)$(AssemblyName).dll;$(OutputPath)Archipelago.MultiClient.Net.dll" DestinationFolder="$(GamePluginDir)"
+              Condition="Exists('$(SUPER_BATTLE_GOLF_PATH)\BepInEx\plugins')" />
+        <Copy SourceFiles="$(OutputPath)$(AssemblyName).dll;$(OutputPath)Archipelago.MultiClient.Net.dll" DestinationFolder="$(ModManagerPluginDir)"
+              Condition="Exists('$(APPDATA)\com.kesomannen.gale\super-battle-golf\profiles\Modded\BepInEx\plugins')" />
+    </Target>
+
+    <Target Name="WarnMissingGamePath" BeforeTargets="ResolveAssemblyReferences" Condition="'$(SUPER_BATTLE_GOLF_PATH)' == ''">
+        <Warning Text="SUPER_BATTLE_GOLF_PATH is not set - game assemblies cannot be resolved and the build will fail." />
+    </Target>
+
+    <!-- The package for Thunderstore, and the zip for installing by hand. Only for Release builds, so a debug build while
+         developing does not rewrite dist/. The README, changelog and notices are the repository's own files, so GitHub and
+         Thunderstore always show the same text. -->
+    <Target Name="CopyToThunderstore" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
+        <PropertyGroup>
+            <ReleaseRoot>$(MSBuildProjectDirectory)\dist</ReleaseRoot>
+            <ThunderstoreDir>$(ReleaseRoot)\SBG_Archipelago</ThunderstoreDir>
+            <ThunderstoreZip>$(ReleaseRoot)\SBG_Archipelago_$(Version).zip</ThunderstoreZip>
+            <ManualDir>$(ReleaseRoot)\manual\BepInEx\plugins\SBG-Archipelago</ManualDir>
+            <ManualRoot>$(ReleaseRoot)\manual</ManualRoot>
+            <ManualZip>$(ReleaseRoot)\SBG-Archipelago-mod-$(Version)-manual.zip</ManualZip>
+        </PropertyGroup>
+
+        <RemoveDir Directories="$(ThunderstoreDir);$(ManualRoot)" />
+        <MakeDir Directories="$(ThunderstoreDir);$(ManualDir)" />
+
+        <Copy SourceFiles="$(OutputPath)$(AssemblyName).dll;$(OutputPath)Archipelago.MultiClient.Net.dll" DestinationFolder="$(ThunderstoreDir)" />
+        <Copy SourceFiles="$(MSBuildProjectDirectory)\Thunderstore\manifest.json;$(MSBuildProjectDirectory)\Thunderstore\icon.png;$(MSBuildProjectDirectory)\README.md;$(MSBuildProjectDirectory)\CHANGELOG.md;$(MSBuildProjectDirectory)\THIRD-PARTY-NOTICES.md;$(MSBuildProjectDirectory)\LICENSE"
+              DestinationFolder="$(ThunderstoreDir)" />
+
+        <Copy SourceFiles="$(OutputPath)$(AssemblyName).dll;$(OutputPath)Archipelago.MultiClient.Net.dll;$(MSBuildProjectDirectory)\THIRD-PARTY-NOTICES.md;$(MSBuildProjectDirectory)\LICENSE"
+              DestinationFolder="$(ManualDir)" />
+        <Copy SourceFiles="$(MSBuildProjectDirectory)\README.md" DestinationFolder="$(ManualRoot)" />
+
+        <Delete Files="$(ThunderstoreZip);$(ManualZip)" />
+        <ZipDirectory SourceDirectory="$(ThunderstoreDir)" DestinationFile="$(ThunderstoreZip)" />
+        <ZipDirectory SourceDirectory="$(ManualRoot)" DestinationFile="$(ManualZip)" />
+        <Message Importance="high" Text="Thunderstore package: $(ThunderstoreZip)" />
+        <Message Importance="high" Text="Manual download: $(ManualZip)" />
+    </Target>
+
+</Project>

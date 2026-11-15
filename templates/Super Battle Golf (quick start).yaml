@@ -1,0 +1,33 @@
+# Super Battle Golf: quick start.
+# The few options most people change, with everything else left at its default. For every option, with explanations,
+# use "Super Battle Golf.yaml" in this folder, or the Options Creator in the Archipelago Launcher.
+
+name: YourName            # Your name in the multiworld, up to 16 characters.
+game: Super Battle Golf
+description: Super Battle Golf quick start
+
+Super Battle Golf:
+  # How you win. Pick one or several; you must meet all of them.
+  #   all_holes        finish every hole (at goal_score, par or better by default)
+  #   hole_count       finish goal_hole_count holes
+  #   total_under_par  be goal_under_par strokes under par over your best goal_hole_count holes
+  #   all_checks       complete every check on goal_hole_count holes
+  goals:
+    - all_holes
+  goal_hole_count: 18       # Used by hole_count, total_under_par and all_checks.
+  goal_under_par: 9         # Used by total_under_par.
+
+  # What you start with.
+  starting_hole_count: 18   # Holes unlocked from the start (each other hole is an item to find).
+  starting_angles: ["0", "60"]  # Aim angles you can use from the start. Putting (0) is always allowed.
+  starting_power_cap: 20    # Power cap (percent) before any Progressive Power Cap item.
+  starting_box_item_count: 2  # Random item box items you start with. 0 means boxes give nothing until you find one.
+
+  # Abilities that have to be found. Use from_start to leave them alone.
+  dive_unlock: item         # item or from_start
+  jump_unlock: item         # item or from_start
+
+  # Extra fun. 0 turns them off.
+  trap_percentage: 0        # Percent of filler replaced by traps (for example 10).
+  buff_percentage: 0        # Percent of filler replaced by helpful buffs (for example 10).
+  death_link: false         # Eliminations send everyone with DeathLink on back to the tee.

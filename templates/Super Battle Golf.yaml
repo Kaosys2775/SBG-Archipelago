@@ -1,0 +1,680 @@
+﻿# Q. What is this file?
+# A. This file contains options which allow you to configure your multiworld experience while allowing
+#    others to play how they want as well.
+#
+# Q. How do I use it?
+# A. The options in this file are weighted. This means the higher number you assign to a value, the
+#    more chances you have for that option to be chosen. For example, an option like this:
+#
+#    map_shuffle:
+#      on: 5
+#      off: 15
+#
+#    Means you have 5 chances for map shuffle to occur, and 15 chances for map shuffle to be turned
+#    off.
+#
+# Q. I've never seen a file like this before. What characters am I allowed to use?
+# A. This is a .yaml file. You are allowed to use most characters.
+#    To test if your yaml is valid or not, you can use this website:
+#        http://www.yamllint.com/
+#    You can also verify that your Archipelago options are valid at this site:
+#        https://archipelago.gg/check
+
+# Your name in-game, limited to 16 characters.
+#     {player} will be replaced with the player's slot number.
+#     {PLAYER} will be replaced with the player's slot number, if that slot number is greater than 1.
+#     {number} will be replaced with the counter value of the name.
+#     {NUMBER} will be replaced with the counter value of the name, if the counter value is greater than 1.
+name: Player{number}
+
+# Used to describe your yaml. Useful if you have multiple files.
+description: Default Super Battle Golf Template
+
+game: Super Battle Golf
+requires:
+  version: 0.6.8 # Version of Archipelago required for this yaml to work as expected.
+  game:
+    Super Battle Golf: 0.9.0 # Version of the world required for this yaml to work as expected.
+
+Super Battle Golf:
+  ################
+  # Game Options #
+  ################
+  progression_balancing:
+    # A system that can move progression earlier, to try and prevent the player from getting stuck and bored early.
+    # 
+    # A lower setting means more getting stuck. A higher setting means less getting stuck.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 99
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-99: 0 # random value between 0 and 99
+    disabled: 0 # equivalent to 0
+    normal: 50 # equivalent to 50
+    extreme: 0 # equivalent to 99
+
+  accessibility:
+    # Set rules for reachability of your items/locations.
+    # 
+    # **Full:** ensure everything can be reached and acquired.
+    # 
+    # **Minimal:** ensure what is needed to reach your goal can be acquired.
+    full: 50
+    minimal: 0
+
+  death_link:
+    # When you die, everyone who enabled death link dies. Of course, the reverse is true too.
+    'false': 50
+    'true': 0
+
+  #########
+  # Goals #
+  #########
+  goals:
+    # The win conditions. Pick one or several; you win when you have met all of them.
+    # 
+    # all_holes: finish every hole in the pool well enough (see goal_score).
+    # hole_count: finish a set number of holes well enough (see goal_hole_count and goal_score).
+    # total_under_par: be goal_under_par strokes under par in total across your best goal_hole_count holes.
+    # all_checks: complete every check on goal_hole_count holes.
+    # 
+    # For example ``goals: [all_holes, total_under_par]``.
+    ['all_holes']
+
+  goal_hole_count:
+    # Holes the hole_count, total_under_par and all_checks goals are about. Clamped to the holes in your pool.
+    # 
+    # For example goal total_under_par with 18 holes and goal_under_par 9 is "-9 over 18 holes", and goal all_checks with
+    # 36 holes is "every check on 36 holes".
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 1
+    # Maximum value is 82
+    40: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-1-82: 0 # random value between 1 and 82
+
+  goal_under_par:
+    # Strokes under par you need in total when goal is total_under_par (9 means -9 over goal_hole_count holes).
+    # 
+    # Each hole counts its best result, and only your best goal_hole_count holes are added up.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 1
+    # Maximum value is 200
+    9: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-1-200: 0 # random value between 1 and 200
+
+  goal_score:
+    # How well a hole must be played to count towards your goal. Separate from score_needed, which is about checks.
+    # 
+    # any: finishing the hole is enough.
+    # par: finish at par or better. This is the default.
+    # birdie: finish under par (birdie or better).
+    # eagle: finish at eagle or better (a hole in one always counts).
+    any: 0
+    par: 50
+    birdie: 0
+    eagle: 0
+
+  ##########
+  # Checks #
+  ##########
+  score_needed:
+    # How well you must score on a hole for its check to be sent.
+    # 
+    # any: finishing the hole is enough.
+    # par: finish at par or better.
+    # birdie: finish at birdie or better.
+    # eagle: finish at eagle or better (a hole in one always counts).
+    any: 50
+    par: 0
+    birdie: 0
+    eagle: 0
+
+  bonus_checks:
+    # Extra checks for playing each hole well: one per score tier, from par up to the tier you choose.
+    # 
+    # none: no bonus checks.
+    # par: a check per hole for finishing at par or better.
+    # birdie: also birdie or better.
+    # eagle: also eagle or better.
+    # albatross: also albatross or better.
+    # condor: every tier. Condor is off by default because it is very hard.
+    # 
+    # A tier only exists on a hole where it is possible (an albatross needs at least a par 4, and a condor a par 6 or
+    # higher, since on a par 5 it would be a hole in one). A hole in one counts for every tier. Bonus checks never hold
+    # anything you need to finish: only filler, traps and item box unlocks. They also give traps and filler a place to
+    # go, since otherwise the item pool is completely full at the default settings.
+    none: 0
+    par: 0
+    birdie: 0
+    eagle: 0
+    albatross: 50
+    condor: 0
+
+  speedrun_checks:
+    # A check on every hole for earning the game's speedrun bonus: finish the hole fast enough for its par.
+    # 
+    # The game decides the time limit itself. Like the other bonus checks it never holds anything you need to finish.
+    'false': 0
+    'true': 50
+
+  chip_in_checks:
+    # A check on every hole for earning the game's chip-in bonus: hole out from far enough away, not from the green.
+    # 
+    # The game decides the distance itself. Like the other bonus checks it never holds anything you need to finish.
+    'false': 0
+    'true': 50
+
+  include_driving_range:
+    # Add a location for completing the driving range.
+    'false': 0
+    'true': 50
+
+  #####################
+  # Courses and Holes #
+  #####################
+  unlock_mode:
+    # What one access item unlocks.
+    # 
+    # individual_holes: every hole has its own access item. Holes you have not unlocked cannot be played.
+    # whole_courses: one item per course (Coast, Forest, Desert, Snow, City) unlocks all of that course's holes.
+    individual_holes: 50
+    whole_courses: 0
+
+  starting_hole_count:
+    # How many holes are unlocked from the start, chosen at random. Only used with individual_holes.
+    # 
+    # Every hole not unlocked at the start is an item in the pool, so a low number leaves little room for anything
+    # else. If the pool no longer fits your locations, item box unlocks are moved into your starting inventory.
+    # With the default of 18 the pool is completely full, so there are no filler items or traps; raise this to leave
+    # room for them (36 leaves about 8 free slots).
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 1
+    # Maximum value is 81
+    18: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-1-81: 0 # random value between 1 and 81
+
+  starting_course_count:
+    # How many courses are unlocked from the start, chosen at random. Only used with whole_courses.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 1
+    # Maximum value is 5
+    2: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-1-5: 0 # random value between 1 and 5
+
+  include_courses:
+    # Courses whose holes are in the pool. Leave empty to include every course.
+    []
+
+  exclude_courses:
+    # Courses removed from the pool. Applied after include_courses.
+    []
+
+  ######################
+  # Swing and Movement #
+  ######################
+  starting_angles:
+    # Aim angles (degrees) you can use from the start. Putting (0) is always available.
+    ['60']
+
+  angle_pool:
+    # Angles (degrees) that become items you must find. Starting angles are removed from this pool.
+    ['20', '30', '45', '10']
+
+  free_aim_item:
+    # Add a "Free Aim" item that unlocks every angle between 0 and the maximum.
+    'false': 0
+    'true': 50
+
+  starting_power_cap:
+    # Swing power cap (percent of full power) you start with.
+    # 
+    # The cap scales every shot. Charging past a full bar still overcharges, as in the normal game.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 5
+    # Maximum value is 100
+    20: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-5-100: 0 # random value between 5 and 100
+
+  power_cap_steps:
+    # How many Progressive Power Cap items there are. Together they raise the cap from its start to 100%.
+    # 
+    # The default of 8 steps from the default 20% start adds 10 percentage points each.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 1
+    # Maximum value is 10
+    8: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-1-10: 0 # random value between 1 and 10
+
+  dive_unlock:
+    # Whether diving is something you have to earn.
+    # 
+    # from_start: you can dive from the start, as in the normal game.
+    # item: diving is locked until you find the Dive item.
+    from_start: 0
+    item: 50
+
+  jump_unlock:
+    # Whether jumping is something you have to earn.
+    # 
+    # from_start: you can jump from the start, as in the normal game.
+    # item: jumping is locked until you find the Jump item. This is the default.
+    from_start: 0
+    item: 50
+
+  ##############
+  # Item Boxes #
+  ##############
+  item_box_mode:
+    # How item boxes behave.
+    # 
+    # vanilla: boxes roll from the normal item pool.
+    # unlocked_only: boxes only give items you have received. Which ones you start with is
+    # starting_box_items, or starting_box_item_count random ones.
+    vanilla: 0
+    unlocked_only: 50
+
+  starting_box_items:
+    # Item box items you start with when item_box_mode is unlocked_only, if you want to choose them yourself.
+    # 
+    # Valid names are the game's item names, for example Coffee, Airhorn or RocketLauncher. Leave it empty (the default)
+    # and starting_box_item_count random ones are picked instead. The rest become items to find.
+    []
+
+  starting_box_item_count:
+    # How many item box items you start with, picked at random, when starting_box_items is empty.
+    # 
+    # 0 means you start with none: item boxes then give nothing until you find your first item box unlock.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 17
+    2: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-17: 0 # random value between 0 and 17
+
+  solo_item_pool:
+    # Which item pool item boxes use when you play alone, from 1 (the "in the lead" pool) up to 4 (furthest behind).
+    # 
+    # Playing alone you are always the leader, which gives the stingiest item pool. This picks a better one instead. With
+    # other players in the lobby the game's own pools apply and this is ignored. The pause menu shows each pool's odds.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 1
+    # Maximum value is 4
+    3: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-1-4: 0 # random value between 1 and 4
+
+  ###############
+  # Lobby Rules #
+  ###############
+  par_time:
+    # Turn on the game's "Par Time Per Hole" rule: each hole ends after 30 seconds per stroke of par.
+    # 
+    # The in-game lobby setting is locked to this value while Archipelago is active.
+    'false': 0
+    'true': 50
+
+  #########
+  # Traps #
+  #########
+  trap_percentage:
+    # Percent of filler items that are replaced by traps. Zero (the default) means no traps at all.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 100
+    0: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-100: 0 # random value between 0 and 100
+
+  ice_trap_weight:
+    # Relative chance a trap is an Ice Block trap.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 100
+    20: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-100: 0 # random value between 0 and 100
+
+  penalty_stroke_trap_weight:
+    # Relative chance a trap is a Penalty Stroke trap.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 100
+    20: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-100: 0 # random value between 0 and 100
+
+  ball_reset_trap_weight:
+    # Relative chance a trap is a Ball Reset trap.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 100
+    15: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-100: 0 # random value between 0 and 100
+
+  butterfingers_trap_weight:
+    # Relative chance a trap is a Butterfingers trap (your next swing is a forced fumble).
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 100
+    15: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-100: 0 # random value between 0 and 100
+
+  mine_field_trap_weight:
+    # Relative chance a trap is a Mine Field trap.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 100
+    10: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-100: 0 # random value between 0 and 100
+
+  high_wind_trap_weight:
+    # Relative chance a trap is a High Wind trap (strong wind for the current hole only).
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 100
+    10: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-100: 0 # random value between 0 and 100
+
+  flashbang_trap_weight:
+    # Relative chance a trap is a Flashbang trap.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 100
+    10: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-100: 0 # random value between 0 and 100
+
+  walking_only_trap_weight:
+    # Relative chance a trap is a Walking Only trap: you can only walk (no sprinting or diving) for a while.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 100
+    10: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-100: 0 # random value between 0 and 100
+
+  pickpocket_trap_weight:
+    # Relative chance a trap is a Pickpocket trap: you lose every item you are carrying.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 100
+    10: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-100: 0 # random value between 0 and 100
+
+  angle_lock_trap_weight:
+    # Relative chance a trap is an Angle Lock trap: your aim is stuck on one of your unlocked angles for a while.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 100
+    10: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-100: 0 # random value between 0 and 100
+
+  inverse_controls_trap_weight:
+    # Relative chance a trap is an Inverse Controls trap: forward/back and left/right swap, and jump and walk swap.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 100
+    10: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-100: 0 # random value between 0 and 100
+
+  inverted_mouse_trap_weight:
+    # Relative chance a trap is an Inverted Mouse trap: the camera and aim move the opposite way to the mouse.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 100
+    10: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-100: 0 # random value between 0 and 100
+
+  flipped_meter_trap_weight:
+    # Relative chance a trap is a Flipped Meter trap: the swing power bar is shown upside down.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 100
+    10: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-100: 0 # random value between 0 and 100
+
+  walking_only_trap_seconds:
+    # How long a Walking Only trap lasts. It also ends when the hole does.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 5
+    # Maximum value is 300
+    60: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-5-300: 0 # random value between 5 and 300
+
+  angle_lock_trap_seconds:
+    # How long an Angle Lock trap lasts. It also ends when the hole does.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 5
+    # Maximum value is 300
+    60: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-5-300: 0 # random value between 5 and 300
+
+  control_trap_seconds:
+    # How long the Inverse Controls, Inverted Mouse and Flipped Meter traps last. They also end with the hole.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 5
+    # Maximum value is 300
+    45: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-5-300: 0 # random value between 5 and 300
+
+  #########
+  # Buffs #
+  #########
+  buff_percentage:
+    # Percent of filler items that are replaced by helpful buffs. Zero (the default) means no buffs.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 100
+    0: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-100: 0 # random value between 0 and 100
+
+  mulligan_weight:
+    # Relative chance a buff is a Mulligan: it gives back one stroke on the hole you are playing.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 100
+    20: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-100: 0 # random value between 0 and 100
+
+  speed_boost_weight:
+    # Relative chance a buff is a Speed Boost: the speed boost you get from a perfect tee-off shot.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 100
+    20: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-100: 0 # random value between 0 and 100
+
+  magnet_shield_weight:
+    # Relative chance a buff is a Magnet Shield: the electromagnet's shield around you.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 100
+    20: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-100: 0 # random value between 0 and 100
+
+  power_surge_weight:
+    # Relative chance a buff is a Power Surge: your shots are twice as strong for a while.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 100
+    20: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-100: 0 # random value between 0 and 100
+
+  giant_burger_weight:
+    # Relative chance a buff is a Giant Burger: you instantly become giant, as if you had eaten a Jumbo Burger.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 100
+    20: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-100: 0 # random value between 0 and 100
+
+  power_surge_seconds:
+    # How long a Power Surge lasts. It also ends with the hole.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 5
+    # Maximum value is 120
+    30: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-5-120: 0 # random value between 5 and 120
+
+  ###########################
+  # Item & Location Options #
+  ###########################
+  local_items:
+    # Forces these items to be in their native world.
+    []
+
+  non_local_items:
+    # Forces these items to be outside their native world.
+    []
+
+  start_inventory:
+    # Start with the specified amount of these items. Example: {Bomb: 1, Arrow: 3}
+    {}
+
+  start_hints:
+    # Start with these item's locations prefilled into the ``!hint`` command.
+    []
+
+  start_location_hints:
+    # Start with these locations and their item prefilled into the ``!hint`` command.
+    []
+
+  exclude_locations:
+    # Prevent these locations from having an important item.
+    []
+
+  priority_locations:
+    # Prevent these locations from having an unimportant item.
+    []
+
+  item_links:
+    # Share part of your item pool with other players.
+    []
+
+  plando_items:
+    # Generic items plando.
+    []

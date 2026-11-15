@@ -1,0 +1,8 @@
+name: Tester
+game: Super Battle Golf
+description: Local development seed for SBG-Archipelago testing.
+
+Super Battle Golf:
+  progression_balancing: 50
+  accessibility: full
+  death_link: true

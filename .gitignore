@@ -1,0 +1,32 @@
+# Build output
+bin/
+obj/
+dist/
+poptracker-pack/build/
+**/__pycache__/
+
+# Downloaded dependencies and virtual environments (see README: Building from source)
+_deps/
+
+# Local test servers and scratch files
+_dev/out/
+_dev/out-harness/
+_dev/*.log
+_dev/**/bin/
+_dev/**/obj/
+*.log
+*.tmp
+
+# Editor and OS files
+.vs/
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Used with git commit -F for the first commit; not part of the project
+commit-message.txt
+
+# Scratch output from running the test server by hand
+_dev/*.err
+_dev/*.out

@@ -1,0 +1,650 @@
+[
+  {
+    "global_index": 0,
+    "course": "Coast",
+    "course_hole_number": 1,
+    "name": "Twin Beach",
+    "par": 4,
+    "scene": "Twin Beach"
+  },
+  {
+    "global_index": 1,
+    "course": "Coast",
+    "course_hole_number": 2,
+    "name": "Long Beach",
+    "par": 5,
+    "scene": "Long Beach"
+  },
+  {
+    "global_index": 2,
+    "course": "Coast",
+    "course_hole_number": 3,
+    "name": "Cove",
+    "par": 5,
+    "scene": "Cove"
+  },
+  {
+    "global_index": 3,
+    "course": "Coast",
+    "course_hole_number": 4,
+    "name": "Woodland Bay",
+    "par": 5,
+    "scene": "Woodland Bay"
+  },
+  {
+    "global_index": 4,
+    "course": "Coast",
+    "course_hole_number": 5,
+    "name": "Rolling Hills",
+    "par": 4,
+    "scene": "Rolling Hills"
+  },
+  {
+    "global_index": 5,
+    "course": "Coast",
+    "course_hole_number": 6,
+    "name": "Downhill",
+    "par": 6,
+    "scene": "Downhill"
+  },
+  {
+    "global_index": 6,
+    "course": "Coast",
+    "course_hole_number": 7,
+    "name": "Sandbanks",
+    "par": 4,
+    "scene": "Sandbanks"
+  },
+  {
+    "global_index": 7,
+    "course": "Coast",
+    "course_hole_number": 8,
+    "name": "Lone Island",
+    "par": 4,
+    "scene": "Lone Island"
+  },
+  {
+    "global_index": 8,
+    "course": "Coast",
+    "course_hole_number": 9,
+    "name": "Bullseye",
+    "par": 3,
+    "scene": "Bullseye"
+  },
+  {
+    "global_index": 9,
+    "course": "Coast",
+    "course_hole_number": 10,
+    "name": "Treasure Island",
+    "par": 5,
+    "scene": "Treasure Island"
+  },
+  {
+    "global_index": 10,
+    "course": "Coast",
+    "course_hole_number": 11,
+    "name": "Atoll",
+    "par": 6,
+    "scene": "Atoll"
+  },
+  {
+    "global_index": 11,
+    "course": "Coast",
+    "course_hole_number": 12,
+    "name": "Hidden Lagoon",
+    "par": 5,
+    "scene": "Hidden Lagoon"
+  },
+  {
+    "global_index": 12,
+    "course": "Coast",
+    "course_hole_number": 13,
+    "name": "Shallows",
+    "par": 6,
+    "scene": "Shallows"
+  },
+  {
+    "global_index": 13,
+    "course": "Coast",
+    "course_hole_number": 14,
+    "name": "Catwalk",
+    "par": 4,
+    "scene": "Catwalk"
+  },
+  {
+    "global_index": 14,
+    "course": "Coast",
+    "course_hole_number": 15,
+    "name": "Spiral",
+    "par": 3,
+    "scene": "Spiral"
+  },
+  {
+    "global_index": 15,
+    "course": "Coast",
+    "course_hole_number": 16,
+    "name": "Jungle",
+    "par": 5,
+    "scene": "Jungle"
+  },
+  {
+    "global_index": 16,
+    "course": "Coast",
+    "course_hole_number": 17,
+    "name": "Seaside Cliff",
+    "par": 4,
+    "scene": "Seaside Cliff"
+  },
+  {
+    "global_index": 17,
+    "course": "Coast",
+    "course_hole_number": 18,
+    "name": "Gauntlet",
+    "par": 3,
+    "scene": "Gauntlet"
+  },
+  {
+    "global_index": 18,
+    "course": "Forest",
+    "course_hole_number": 1,
+    "name": "Twin Path",
+    "par": 4,
+    "scene": "Twin Path"
+  },
+  {
+    "global_index": 19,
+    "course": "Forest",
+    "course_hole_number": 2,
+    "name": "Overgrown",
+    "par": 4,
+    "scene": "Overgrown"
+  },
+  {
+    "global_index": 20,
+    "course": "Forest",
+    "course_hole_number": 3,
+    "name": "Roundabout",
+    "par": 4,
+    "scene": "Roundabout"
+  },
+  {
+    "global_index": 21,
+    "course": "Forest",
+    "course_hole_number": 4,
+    "name": "Overlook",
+    "par": 5,
+    "scene": "Overlook"
+  },
+  {
+    "global_index": 22,
+    "course": "Forest",
+    "course_hole_number": 5,
+    "name": "Copse",
+    "par": 4,
+    "scene": "Copse"
+  },
+  {
+    "global_index": 23,
+    "course": "Forest",
+    "course_hole_number": 6,
+    "name": "Hiking Trail",
+    "par": 4,
+    "scene": "Hiking Trail"
+  },
+  {
+    "global_index": 24,
+    "course": "Forest",
+    "course_hole_number": 7,
+    "name": "Branching Out",
+    "par": 3,
+    "scene": "Branching Out"
+  },
+  {
+    "global_index": 25,
+    "course": "Forest",
+    "course_hole_number": 8,
+    "name": "Donut",
+    "par": 5,
+    "scene": "Donut"
+  },
+  {
+    "global_index": 26,
+    "course": "Forest",
+    "course_hole_number": 9,
+    "name": "Lookout Glade",
+    "par": 4,
+    "scene": "Lookout Glade"
+  },
+  {
+    "global_index": 27,
+    "course": "Forest",
+    "course_hole_number": 10,
+    "name": "Tree House",
+    "par": 4,
+    "scene": "Tree House"
+  },
+  {
+    "global_index": 28,
+    "course": "Forest",
+    "course_hole_number": 11,
+    "name": "Hanging Steps",
+    "par": 4,
+    "scene": "Hanging Steps"
+  },
+  {
+    "global_index": 29,
+    "course": "Forest",
+    "course_hole_number": 12,
+    "name": "Upward",
+    "par": 4,
+    "scene": "Upward"
+  },
+  {
+    "global_index": 30,
+    "course": "Forest",
+    "course_hole_number": 13,
+    "name": "Gully",
+    "par": 4,
+    "scene": "Gully"
+  },
+  {
+    "global_index": 31,
+    "course": "Forest",
+    "course_hole_number": 14,
+    "name": "Blast Off",
+    "par": 4,
+    "scene": "Blast Off"
+  },
+  {
+    "global_index": 32,
+    "course": "Forest",
+    "course_hole_number": 15,
+    "name": "Hilltops",
+    "par": 5,
+    "scene": "Hilltops"
+  },
+  {
+    "global_index": 33,
+    "course": "Forest",
+    "course_hole_number": 16,
+    "name": "Riverside",
+    "par": 4,
+    "scene": "Riverside"
+  },
+  {
+    "global_index": 34,
+    "course": "Forest",
+    "course_hole_number": 17,
+    "name": "Terraces",
+    "par": 5,
+    "scene": "Terraces"
+  },
+  {
+    "global_index": 35,
+    "course": "Forest",
+    "course_hole_number": 18,
+    "name": "Timber",
+    "par": 4,
+    "scene": "Timber"
+  },
+  {
+    "global_index": 36,
+    "course": "Desert",
+    "course_hole_number": 1,
+    "name": "Showdown",
+    "par": 3,
+    "scene": "Showdown"
+  },
+  {
+    "global_index": 37,
+    "course": "Desert",
+    "course_hole_number": 2,
+    "name": "Archway",
+    "par": 4,
+    "scene": "Archway"
+  },
+  {
+    "global_index": 38,
+    "course": "Desert",
+    "course_hole_number": 3,
+    "name": "Patches",
+    "par": 6,
+    "scene": "Patches"
+  },
+  {
+    "global_index": 39,
+    "course": "Desert",
+    "course_hole_number": 4,
+    "name": "Big Rock",
+    "par": 5,
+    "scene": "Big Rock"
+  },
+  {
+    "global_index": 40,
+    "course": "Desert",
+    "course_hole_number": 5,
+    "name": "Sandworm",
+    "par": 5,
+    "scene": "Sandworm"
+  },
+  {
+    "global_index": 41,
+    "course": "Desert",
+    "course_hole_number": 6,
+    "name": "Oasis",
+    "par": 5,
+    "scene": "Oasis"
+  },
+  {
+    "global_index": 42,
+    "course": "Desert",
+    "course_hole_number": 7,
+    "name": "Mesa",
+    "par": 3,
+    "scene": "Mesa"
+  },
+  {
+    "global_index": 43,
+    "course": "Desert",
+    "course_hole_number": 8,
+    "name": "Hourglass",
+    "par": 4,
+    "scene": "Hourglass"
+  },
+  {
+    "global_index": 44,
+    "course": "Desert",
+    "course_hole_number": 9,
+    "name": "Mirage",
+    "par": 4,
+    "scene": "Mirage"
+  },
+  {
+    "global_index": 45,
+    "course": "Desert",
+    "course_hole_number": 10,
+    "name": "Underpass",
+    "par": 4,
+    "scene": "Underpass"
+  },
+  {
+    "global_index": 46,
+    "course": "Desert",
+    "course_hole_number": 11,
+    "name": "Sand Traps",
+    "par": 5,
+    "scene": "Sand Traps"
+  },
+  {
+    "global_index": 47,
+    "course": "Desert",
+    "course_hole_number": 12,
+    "name": "Golden Summit",
+    "par": 3,
+    "scene": "Golden Summit"
+  },
+  {
+    "global_index": 48,
+    "course": "Desert",
+    "course_hole_number": 13,
+    "name": "Serpent Trail",
+    "par": 5,
+    "scene": "Serpent Trail"
+  },
+  {
+    "global_index": 49,
+    "course": "Desert",
+    "course_hole_number": 14,
+    "name": "Chasm",
+    "par": 4,
+    "scene": "Chasm"
+  },
+  {
+    "global_index": 50,
+    "course": "Desert",
+    "course_hole_number": 15,
+    "name": "Vertigo",
+    "par": 4,
+    "scene": "Vertigo"
+  },
+  {
+    "global_index": 51,
+    "course": "Desert",
+    "course_hole_number": 16,
+    "name": "Cliffhanger",
+    "par": 4,
+    "scene": "Cliffhanger"
+  },
+  {
+    "global_index": 52,
+    "course": "Desert",
+    "course_hole_number": 17,
+    "name": "Sinkhole",
+    "par": 4,
+    "scene": "Sinkhole"
+  },
+  {
+    "global_index": 53,
+    "course": "Desert",
+    "course_hole_number": 18,
+    "name": "Scorpion Ridge",
+    "par": 4,
+    "scene": "Scorpion Ridge"
+  },
+  {
+    "global_index": 54,
+    "course": "Snow",
+    "course_hole_number": 1,
+    "name": "Taiga",
+    "par": 4,
+    "scene": "Snow 1"
+  },
+  {
+    "global_index": 55,
+    "course": "Snow",
+    "course_hole_number": 2,
+    "name": "Frozen Bay",
+    "par": 5,
+    "scene": "Snow 3"
+  },
+  {
+    "global_index": 56,
+    "course": "Snow",
+    "course_hole_number": 3,
+    "name": "Over the Hill",
+    "par": 4,
+    "scene": "Snow 4"
+  },
+  {
+    "global_index": 57,
+    "course": "Snow",
+    "course_hole_number": 4,
+    "name": "Base Jump",
+    "par": 3,
+    "scene": "Snow 5"
+  },
+  {
+    "global_index": 58,
+    "course": "Snow",
+    "course_hole_number": 5,
+    "name": "Slalom",
+    "par": 5,
+    "scene": "Snow 11"
+  },
+  {
+    "global_index": 59,
+    "course": "Snow",
+    "course_hole_number": 6,
+    "name": "Aurora Village",
+    "par": 4,
+    "scene": "Snow 13"
+  },
+  {
+    "global_index": 60,
+    "course": "Snow",
+    "course_hole_number": 7,
+    "name": "Brink",
+    "par": 4,
+    "scene": "Snow 14"
+  },
+  {
+    "global_index": 61,
+    "course": "Snow",
+    "course_hole_number": 8,
+    "name": "Icebreaker",
+    "par": 5,
+    "scene": "Snow 16"
+  },
+  {
+    "global_index": 62,
+    "course": "Snow",
+    "course_hole_number": 9,
+    "name": "Bobsleigh",
+    "par": 3,
+    "scene": "Snow 18"
+  },
+  {
+    "global_index": 63,
+    "course": "Snow",
+    "course_hole_number": 10,
+    "name": "Gorge",
+    "par": 4,
+    "scene": "Snow 6"
+  },
+  {
+    "global_index": 64,
+    "course": "Snow",
+    "course_hole_number": 11,
+    "name": "Slippery Slope",
+    "par": 5,
+    "scene": "Snow 7"
+  },
+  {
+    "global_index": 65,
+    "course": "Snow",
+    "course_hole_number": 12,
+    "name": "Ice Skating",
+    "par": 5,
+    "scene": "Snow 2"
+  },
+  {
+    "global_index": 66,
+    "course": "Snow",
+    "course_hole_number": 13,
+    "name": "Mountain Ridge",
+    "par": 6,
+    "scene": "Snow 8"
+  },
+  {
+    "global_index": 67,
+    "course": "Snow",
+    "course_hole_number": 14,
+    "name": "Outcrop",
+    "par": 5,
+    "scene": "Snow 9"
+  },
+  {
+    "global_index": 68,
+    "course": "Snow",
+    "course_hole_number": 15,
+    "name": "Frost Pin",
+    "par": 4,
+    "scene": "Snow 10"
+  },
+  {
+    "global_index": 69,
+    "course": "Snow",
+    "course_hole_number": 16,
+    "name": "Glacier",
+    "par": 4,
+    "scene": "Snow 12"
+  },
+  {
+    "global_index": 70,
+    "course": "Snow",
+    "course_hole_number": 17,
+    "name": "Cold Spring",
+    "par": 4,
+    "scene": "Snow 15"
+  },
+  {
+    "global_index": 71,
+    "course": "Snow",
+    "course_hole_number": 18,
+    "name": "Ascent",
+    "par": 4,
+    "scene": "Snow 17"
+  },
+  {
+    "global_index": 72,
+    "course": "City",
+    "course_hole_number": 1,
+    "name": "Crosswalk",
+    "par": 4,
+    "scene": "Crosswalk"
+  },
+  {
+    "global_index": 73,
+    "course": "City",
+    "course_hole_number": 2,
+    "name": "Central Park",
+    "par": 4,
+    "scene": "Central Park"
+  },
+  {
+    "global_index": 74,
+    "course": "City",
+    "course_hole_number": 3,
+    "name": "Rush Hour",
+    "par": 4,
+    "scene": "Rush Hour"
+  },
+  {
+    "global_index": 75,
+    "course": "City",
+    "course_hole_number": 4,
+    "name": "Marina",
+    "par": 4,
+    "scene": "Marina"
+  },
+  {
+    "global_index": 76,
+    "course": "City",
+    "course_hole_number": 5,
+    "name": "Grand Canal",
+    "par": 5,
+    "scene": "Grand Canal"
+  },
+  {
+    "global_index": 77,
+    "course": "City",
+    "course_hole_number": 6,
+    "name": "Causeway",
+    "par": 5,
+    "scene": "Causeway"
+  },
+  {
+    "global_index": 78,
+    "course": "City",
+    "course_hole_number": 7,
+    "name": "Broken Bridge",
+    "par": 3,
+    "scene": "Broken Bridge"
+  },
+  {
+    "global_index": 79,
+    "course": "City",
+    "course_hole_number": 8,
+    "name": "Uptown",
+    "par": 5,
+    "scene": "Uptown"
+  },
+  {
+    "global_index": 80,
+    "course": "City",
+    "course_hole_number": 9,
+    "name": "Sky Lane",
+    "par": 5,
+    "scene": "Sky Lane"
+  }
+]

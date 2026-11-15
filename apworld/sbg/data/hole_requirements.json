@@ -1,0 +1,4 @@
+{
+    "_comment": "Per-hole requirements, keyed by global_index. Filled from play-testing (apTestHole). A hole with no entry needs nothing beyond its course. needs_angle_any_of: any one of these angle items (or Free Aim) is enough. min_power_cap: the lowest power cap (percent) that can finish the hole.",
+    "holes": {}
+}

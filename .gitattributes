@@ -1,0 +1,11 @@
+# Text files use LF in the repository and in the working copy, except PowerShell scripts, which must be CRLF.
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.psm1 text eol=crlf
+*.psd1 text eol=crlf
+
+# Binary files are never converted.
+*.png binary
+*.apworld binary
+*.zip binary
+*.dll binary
