@@ -1,6 +1,6 @@
 {
     "game": "Super Battle Golf",
     "minimum_ap_version": "0.6.3",
-    "world_version": "0.9.0",
+    "world_version": "0.11.0",
     "authors": ["Kaosys"]
 }

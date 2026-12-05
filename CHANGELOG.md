@@ -1,5 +1,46 @@
 # Changelog
 
+## 0.11.0 (beta)
+
+Seeds made with 0.10 or earlier do not work with this version; generate a new one. Finish a running 0.10 seed on 0.10.
+
+- Hole numbers follow the game again: update 1.4.0 moved Frost Pin to Snow 6, so Icebreaker is Snow 9 (and the holes in between
+  moved up by one).
+- Score tiers never need a hole in one any more: a par 3 has par and birdie, a par 4 up to eagle, a par 5 up to albatross and a
+  par 6 or higher up to condor.
+- The plain "Item Box Pickup" filler is gone. Filler is now named consumables ("Consumable: Coffee", ...) that give exactly
+  that item once a hole is under way (never in the lobby), plus buffs (20% by default) and optional traps.
+- Item boxes can be locked per hole or per course (`box_lock_mode`, per hole by default): find the hole's "Item Boxes" item to
+  use its boxes. You start with the boxes of your starting holes.
+- New item Overcharge Control (`sidespin_mode`): overcharge sidespin stays on until you find it, then you can turn it off in the
+  lobby.
+- Solo item boxes use a custom pool of every item (`solo_item_pool: 0`, odds from `solo_item_weights`, by default the average of the
+  game's pools). Mobility boxes give Spring Boots, Coffee, Golf Cart and Rocket Driver again.
+- The Player Speed slider now goes up to your unlocked speed (it stopped at 200%).
+- DeathLink now ends the match for everyone on the slot, as if the host cancelled it, instead of respawning one player. It
+  reaches teammates in the same lobby and other lobbies on the same slot (they were ignored before), and a teammate's death
+  is sent too, not only the host's.
+- An empty `goals` list is now an error with an explanation, instead of quietly meaning "every hole".
+- `!hint` understands `!hint boxes snow 9`, `!hint overcharge`, and says so when you already have the item.
+- The in-game tracker is now three tabs next to Achievements: Overview, Holes (unfinished holes only) and Hints (no filler).
+
+## 0.10.0 (beta)
+
+Built for Super Battle Golf 1.4.0. Apworld 0.10 and mod 0.10 go together (seeds made with 0.9 need regenerating).
+
+- Easier start: swing power begins at 25% and three Progressive Power Cap items add 25% each, placed in the first spheres
+  (`early_power`).
+- New items: Progressive Player Speed (up to 300%) and Progressive Wind (Off, then Moderate, then High, optionally Escalating).
+- Every restriction has a YAML option, and nothing is restricted until the mod has connected: `restrict_angles`,
+  `restrict_power`, `restrict_holes`, `wind_mode`, `player_speed_mode` and `par_time` (on, off or free), next to the existing
+  `dive_unlock`, `jump_unlock` and `item_box_mode`.
+- A message for every check that is sent, shown to everyone on the slot in co-op, and a message when a finished hole did not
+  earn a check because of `score_needed`.
+- An Archipelago tracker inside the game's Achievements menu (and on `F8` / `apTracker`): win conditions, unlocks, hints, and
+  every check of every hole with its own tick.
+- PopTracker: tiles for player speed and wind, and "free" for unrestricted settings.
+- Fixed the game's new `CourseData` list type after the 1.4.0 update.
+
 ## 0.9.0 (beta)
 
 First public release.

@@ -4,27 +4,25 @@ using System.Collections.Generic;
 namespace SbgArchipelago.Core
 {
     /// <summary>
-    /// Works out which location checks a finished hole earns. Pure logic with no game dependencies.
+    /// Works out which location checks a finished hole earns.
     /// </summary>
     internal static class HoleReport
     {
-        // A condor is 4 under par: a hole in one on a par 5, which is not a fair check, so it only exists from par 6.
-        internal const int CONDOR_MIN_PAR = 6;
-        internal const int CONDOR_TIER_COUNT = 5;
+        internal const int MAX_TIER_COUNT = 5;
 
         /// <summary>
-        /// How many score tiers (par, birdie, ...) a hole of this par can have in the seed. A tier needs at least one
-        /// stroke left at that many under par, and the condor tier is held back until par 6.
+        /// How many score tiers (par, birdie, ...) a hole of this par can have in the seed. A tier that needs a hole in
+        /// one is left out, because many holes cannot be holed in one, so a hole has tiers up to one under its par:
+        /// par 3 has par and birdie, par 4 adds eagle, par 5 albatross and par 6 or higher condor.
         /// </summary>
         internal static int TiersForPar(int par)
         {
-            return par >= CONDOR_MIN_PAR ? CONDOR_TIER_COUNT : Math.Min(par, CONDOR_TIER_COUNT - 1);
+            return Math.Min(Math.Max(par - 1, 0), MAX_TIER_COUNT);
         }
 
         /// <summary>
         /// The locations to report for one finished hole.
         /// </summary>
-        /// <param name="holeGlobalIndex">The hole's global index.</param>
         /// <param name="strokes">Strokes taken, including penalties.</param>
         /// <param name="par">The hole's par in the game right now, used to judge the score.</param>
         /// <param name="scoreNeeded">The score the base "complete the hole" check needs.</param>
@@ -67,7 +65,6 @@ namespace SbgArchipelago.Core
         /// <summary>
         /// The location for a speedrun or chip-in, if the hole earned it and the seed has that check.
         /// </summary>
-        /// <param name="holeGlobalIndex">The hole's global index.</param>
         /// <param name="isEarned">Whether the game judged this hole a speedrun (or chip-in).</param>
         /// <param name="isEnabledInSeed">Whether the seed has this kind of check at all.</param>
         /// <param name="locationOffset">Added to the hole index for the check's ID.</param>

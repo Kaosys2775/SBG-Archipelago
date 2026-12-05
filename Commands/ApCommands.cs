@@ -53,7 +53,7 @@ namespace SbgArchipelago.Commands
         [CCommand("apEnforce", "Turn the Archipelago restrictions on or off for this session: apEnforce [on|off]", false, false)]
         private static void ApEnforce(string state = "")
         {
-            string argument = (state ?? string.Empty).Trim().ToLowerInvariant();
+            string argument = state.Trim().ToLowerInvariant();
             if (argument == "on" || argument == "off")
             {
                 UnlockGate.SetEnabledForSession(argument == "on");
@@ -68,7 +68,13 @@ namespace SbgArchipelago.Commands
             MatchSetupGate.RefreshAll();
             UnityEngine.Debug.Log($"[SBG-AP] Restrictions are {(UnlockGate.IsEnabled ? "ON" : "OFF")} for this session "
                 + $"(config default: {(Plugin.EnforceUnlocks.Value ? "on" : "off")})"
-                + $"{(Plugin.Client.Settings == null ? ". No seed is loaded, so nothing is restricted yet" : string.Empty)}.");
+                + $"{(Plugin.Client.HasLiveSeed ? string.Empty : ". No seed is connected, so nothing is restricted yet")}.");
+        }
+
+        [CCommand("apTracker", "Open or close the in-game tracker (the Overview, Holes and Hints tabs next to Achievements).", false, false)]
+        private static void ApTracker()
+        {
+            Ui.ApTrackerHotkey.Toggle();
         }
 
         [CCommand("apPower", "Show the power cap and the game's overcharge settings.", false, false)]
@@ -76,7 +82,7 @@ namespace SbgArchipelago.Commands
         {
             string cap = UnlockGate.IsActive
                 ? $"{UnlockGate.PowerCapPercent}% (shots scaled by {UnlockGate.PowerCapFraction:0.00})"
-                : $"NOT applied: seed loaded = {Plugin.Client.Settings != null}, restrictions on = {UnlockGate.IsEnabled}";
+                : $"NOT applied: seed connected = {Plugin.Client.HasLiveSeed}, restrictions on = {UnlockGate.IsEnabled}";
             UnityEngine.Debug.Log($"[SBG-AP] Power cap: {cap}. Game overcharge: charge can reach "
                 + $"{1f + GameManager.GolfSettings.MaxSwingOvercharge:0.###}x of a full bar "
                 + $"(MaxSwingOvercharge = {GameManager.GolfSettings.MaxSwingOvercharge:0.###}). "
@@ -86,7 +92,7 @@ namespace SbgArchipelago.Commands
         [CCommand("apTest", "Play-test a hole with fixed aiming and power: apTest <angles|free> [powerCap], e.g. apTest 0,60 20. apTest off ends it.", false, false)]
         private static void ApTest(string angles = "", string powerCap = "100")
         {
-            string argument = (angles ?? string.Empty).Trim().ToLowerInvariant();
+            string argument = angles.Trim().ToLowerInvariant();
             if (argument == "off" || argument.Length == 0)
             {
                 bool wasTesting = UnlockGate.TestProfile != null;
@@ -117,7 +123,7 @@ namespace SbgArchipelago.Commands
         [CCommand("apTestResult", "Record the play-test of the current hole: apTestResult <pass|fail> [note]", false, false)]
         private static void ApTestResult(string result = "", string note = "")
         {
-            string argument = (result ?? string.Empty).Trim().ToLowerInvariant();
+            string argument = result.Trim().ToLowerInvariant();
             if (argument != "pass" && argument != "fail")
             {
                 UnityEngine.Debug.Log("[SBG-AP] Use: apTestResult pass [note] or apTestResult fail [note].");
@@ -144,7 +150,7 @@ namespace SbgArchipelago.Commands
         [CCommand("apEffect", "Fire a trap or buff on yourself to try it, during a hole: apEffect <name>, e.g. apEffect inversecontrols. apEffect alone lists them.", false, false)]
         private static void ApEffect(string name = "")
         {
-            string wanted = (name ?? string.Empty).Replace(" ", string.Empty).ToLowerInvariant();
+            string wanted = name.Replace(" ", string.Empty).ToLowerInvariant();
             var kinds = (TrapKind[])System.Enum.GetValues(typeof(TrapKind));
             foreach (TrapKind kind in kinds)
             {

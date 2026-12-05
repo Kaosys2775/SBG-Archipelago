@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from typing import Any
 
-from Options import Choice, DeathLink, DefaultOnToggle, OptionSet, PerGameCommonOptions, Range, Toggle
+from Options import Choice, DeathLink, DefaultOnToggle, OptionDict, OptionSet, PerGameCommonOptions, Range, Toggle
 from Utils import is_iterable_except_str
 
 from .constants import (
@@ -57,7 +57,7 @@ class Goals(OptionSet):
 
 
 class GoalUnderPar(Range):
-    """Strokes under par you need in total when goal is total_under_par (9 means -9 over goal_hole_count holes).
+    """Strokes under par you need in total when goals includes total_under_par (9 means -9 over goal_hole_count holes).
 
     Each hole counts its best result, and only your best goal_hole_count holes are added up.
     """
@@ -157,19 +157,29 @@ class StartingPowerCap(Range):
     display_name = "Starting Power Cap"
     range_start = 5
     range_end = 100
-    default = 20
+    default = 25
 
 
 class PowerCapSteps(Range):
     """How many Progressive Power Cap items there are. Together they raise the cap from its start to 100%.
 
-    The default of 8 steps from the default 20% start adds 10 percentage points each.
+    The default of 3 steps from the default 25% start adds 25 percentage points each: 50%, 75% and 100%.
     """
 
     display_name = "Power Cap Steps"
     range_start = 1
     range_end = 10
-    default = 8
+    default = 3
+
+
+class EarlyPower(DefaultOnToggle):
+    """Place every Progressive Power Cap item early in the multiworld, in the first spheres.
+
+    Most holes cannot be finished at par with a low power cap, so this keeps the first part of the game playable. Turn it
+    off to let the power items land anywhere.
+    """
+
+    display_name = "Early Power Cap Items"
 
 
 class BonusChecks(Choice):
@@ -497,12 +507,13 @@ class ControlTrapSeconds(Range):
 
 
 class BuffPercentage(Range):
-    """Percent of filler items that are replaced by helpful buffs. Zero (the default) means no buffs."""
+    """Percent of filler items that are replaced by helpful buffs. The rest of the filler is consumables (an item box item
+    given straight away) and, if you ask for them, traps."""
 
     display_name = "Buff Percentage"
     range_start = 0
     range_end = 100
-    default = 0
+    default = 20
 
 
 class MulliganWeight(Range):
@@ -559,26 +570,146 @@ class PowerSurgeSeconds(Range):
     default = 30
 
 
-class ParTime(DefaultOnToggle):
-    """Turn on the game's "Par Time Per Hole" rule: each hole ends after 30 seconds per stroke of par.
+class ParTime(Choice):
+    """The game's "Par Time Per Hole" rule: each hole ends after 30 seconds per stroke of par.
 
-    The in-game lobby setting is locked to this value while Archipelago is active.
+    on: the rule is on and locked. off: the rule is off and locked, so there is no time pressure. free: the lobby decides.
     """
 
     display_name = "Par Time Per Hole"
+    # Off is 0 and on is 1 because YAML turns an unquoted off/on into false/true, which Archipelago reads as 0/1.
+    option_off = 0
+    option_on = 1
+    option_free = 2
+    default = 1
 
 
-class SoloItemPool(Range):
-    """Which item pool item boxes use when you play alone, from 1 (the "in the lead" pool) up to 4 (furthest behind).
+class RestrictAngles(DefaultOnToggle):
+    """Lock the aim angles until you find them. Turn off to aim at any angle from the start, with no angle items."""
 
-    Playing alone you are always the leader, which gives the stingiest item pool. This picks a better one instead. With
-    other players in the lobby the game's own pools apply and this is ignored. The pause menu shows each pool's odds.
+    display_name = "Restrict Aim Angles"
+
+
+class RestrictPower(DefaultOnToggle):
+    """Cap your swing power until you find Progressive Power Cap items. Turn off to leave swing power to the lobby."""
+
+    display_name = "Restrict Swing Power"
+
+
+class RestrictHoles(DefaultOnToggle):
+    """Lock holes (or courses) until you find them. Turn off to play every hole from the start, with no hole items."""
+
+    display_name = "Restrict Holes"
+
+
+class WindMode(Choice):
+    """How the lobby's Wind setting is handled.
+
+    progressive: wind starts on Low and each Progressive Wind item unlocks the next setting (Off, Moderate, High,
+    Escalating). locked: wind stays on Low. free: the lobby decides.
     """
 
-    display_name = "Solo Item Pool"
+    display_name = "Wind"
+    option_progressive = 0
+    option_locked = 1
+    option_free = 2
+    default = 0
+
+
+class WindUnlockSteps(Range):
+    """How many Progressive Wind items there are, when wind is progressive: 1 unlocks Off, 2 Moderate, 3 High, 4 Escalating."""
+
+    display_name = "Wind Unlock Steps"
     range_start = 1
     range_end = 4
     default = 3
+
+
+class PlayerSpeedMode(Choice):
+    """How the lobby's Player Speed setting is handled.
+
+    progressive: speed starts at 100% and each Progressive Player Speed item raises the highest allowed speed.
+    locked: speed stays at 100%. free: the lobby decides.
+    """
+
+    display_name = "Player Speed"
+    option_progressive = 0
+    option_locked = 1
+    option_free = 2
+    default = 0
+
+
+class PlayerSpeedSteps(Range):
+    """How many Progressive Player Speed items there are, when player speed is progressive."""
+
+    display_name = "Player Speed Steps"
+    range_start = 1
+    range_end = 8
+    default = 4
+
+
+class MaxPlayerSpeed(Range):
+    """The highest player speed (percent) once every Progressive Player Speed item is found."""
+
+    display_name = "Maximum Player Speed"
+    range_start = 150
+    range_end = 500
+    default = 300
+
+
+class SoloItemPool(Range):
+    """Which item pool item boxes use when you play alone.
+
+    0: a custom pool of every item, with the odds from solo_item_weights (by default the average of the game's pools).
+    1 to 4: one of the game's own pools, from "in the lead" (1) up to furthest behind (4).
+
+    Playing alone you are always the leader, which gives the stingiest game pool, hence the custom one. With other
+    players in the lobby the game's own pools apply and this is ignored. The pause menu shows the odds in use.
+    """
+
+    display_name = "Solo Item Pool"
+    range_start = 0
+    range_end = 4
+    default = 0
+
+
+class SoloItemWeights(OptionDict):
+    """The odds of each item in the custom solo pool (solo_item_pool 0), as relative weights, for example
+    ``{Coffee: 10, Railgun: 2}``. Items you leave out keep the average of the game's pools; a weight of 0 removes an item.
+    Item boxes still only give items you have unlocked. Item names are the game's: Coffee, DuelingPistol, ElephantGun, Airhorn, SpringBoots, GolfCart, RocketLauncher, Landmine, Electromagnet, OrbitalLaser, RocketDriver, FreezeBomb, SmokeBomb, FlashCamera, Thunderstorm, Railgun, JumboBurger.
+    """
+
+    display_name = "Solo Item Weights"
+    valid_keys = frozenset(ITEM_BOX_TYPES)
+    default: dict = {}
+
+
+class SidespinMode(Choice):
+    """The game's "Overcharge Sidespin" rule: an overcharged swing gets a random side spin.
+
+    item: the rule is on and locked until you find the Overcharge Control item, then the lobby decides (so you can turn it
+    off). locked: always on. free: the lobby decides from the start.
+    """
+
+    display_name = "Overcharge Sidespin"
+    option_item = 0
+    option_locked = 1
+    option_free = 2
+    default = 0
+
+
+class BoxLockMode(Choice):
+    """Whether the item boxes on a hole can be picked up from the start.
+
+    off: boxes always work. per_hole: the boxes on a hole stay locked until you find that hole's "Item Boxes" item (you
+    start with those of your starting holes). per_course: one item unlocks the boxes of a whole course.
+    """
+
+    display_name = "Item Box Locks"
+    option_off = 0
+    option_per_hole = 1
+    option_per_course = 2
+    default = 1
 
 
 @dataclass
@@ -598,6 +729,15 @@ class SbgOptions(PerGameCommonOptions):
     free_aim_item: FreeAimItem
     starting_power_cap: StartingPowerCap
     power_cap_steps: PowerCapSteps
+    early_power: EarlyPower
+    restrict_angles: RestrictAngles
+    restrict_power: RestrictPower
+    restrict_holes: RestrictHoles
+    wind_mode: WindMode
+    wind_unlock_steps: WindUnlockSteps
+    player_speed_mode: PlayerSpeedMode
+    player_speed_steps: PlayerSpeedSteps
+    max_player_speed: MaxPlayerSpeed
     include_driving_range: IncludeDrivingRange
     include_courses: IncludeCourses
     exclude_courses: ExcludeCourses
@@ -635,4 +775,7 @@ class SbgOptions(PerGameCommonOptions):
     power_surge_seconds: PowerSurgeSeconds
     par_time: ParTime
     solo_item_pool: SoloItemPool
+    solo_item_weights: SoloItemWeights
+    sidespin_mode: SidespinMode
+    box_lock_mode: BoxLockMode
     death_link: DeathLink

@@ -5,7 +5,7 @@
         <AssemblyName>SBG-Archipelago</AssemblyName>
         <RootNamespace>SbgArchipelago</RootNamespace>
         <Product>SBG-Archipelago</Product>
-        <Version>0.9.0</Version>
+        <Version>0.11.0</Version>
         <LangVersion>latest</LangVersion>
         <RestoreAdditionalProjectSources>
             https://api.nuget.org/v3/index.json;
@@ -76,6 +76,9 @@
         <Reference Include="UnityEngine.TextRenderingModule">
             <HintPath>$(SUPER_BATTLE_GOLF_PATH)\Super Battle Golf_Data\Managed\UnityEngine.TextRenderingModule.dll</HintPath>
         </Reference>
+        <Reference Include="Unity.TextMeshPro">
+            <HintPath>$(SUPER_BATTLE_GOLF_PATH)\Super Battle Golf_Data\Managed\Unity.TextMeshPro.dll</HintPath>
+        </Reference>
         <Reference Include="UnityEngine.UI">
             <HintPath>$(SUPER_BATTLE_GOLF_PATH)\Super Battle Golf_Data\Managed\UnityEngine.UI.dll</HintPath>
         </Reference>
@@ -91,14 +94,15 @@
     <Target Name="CopyToPlugins" AfterTargets="Build" Condition="'$(SUPER_BATTLE_GOLF_PATH)' != ''">
         <PropertyGroup>
             <GamePluginDir>$(SUPER_BATTLE_GOLF_PATH)\BepInEx\plugins\SBG-Archipelago</GamePluginDir>
-            <!-- Gale loads from its own profile folder, not the game folder. -->
-            <ModManagerPluginDir>$(APPDATA)\com.kesomannen.gale\super-battle-golf\profiles\Modded\BepInEx\plugins\SBG-Archipelago</ModManagerPluginDir>
+            <!-- Gale loads from its own profile folder, not the game folder. Override with -p:GaleProfile=Name. -->
+            <GaleProfile Condition="'$(GaleProfile)' == ''">Modded</GaleProfile>
+            <ModManagerPluginDir>$(APPDATA)\com.kesomannen.gale\super-battle-golf\profiles\$(GaleProfile)\BepInEx\plugins\SBG-Archipelago</ModManagerPluginDir>
         </PropertyGroup>
 
         <Copy SourceFiles="$(OutputPath)$(AssemblyName).dll;$(OutputPath)Archipelago.MultiClient.Net.dll" DestinationFolder="$(GamePluginDir)"
               Condition="Exists('$(SUPER_BATTLE_GOLF_PATH)\BepInEx\plugins')" />
         <Copy SourceFiles="$(OutputPath)$(AssemblyName).dll;$(OutputPath)Archipelago.MultiClient.Net.dll" DestinationFolder="$(ModManagerPluginDir)"
-              Condition="Exists('$(APPDATA)\com.kesomannen.gale\super-battle-golf\profiles\Modded\BepInEx\plugins')" />
+              Condition="Exists('$(APPDATA)\com.kesomannen.gale\super-battle-golf\profiles\$(GaleProfile)\BepInEx\plugins')" />
     </Target>
 
     <Target Name="WarnMissingGamePath" BeforeTargets="ResolveAssemblyReferences" Condition="'$(SUPER_BATTLE_GOLF_PATH)' == ''">

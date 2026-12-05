@@ -17,6 +17,18 @@ _dev/**/obj/
 *.log
 *.tmp
 
+# Unit tests stay local and are never published
+tests/
+test_*.py
+apworld/sbg/test/
+.pytest_cache/
+
+# Developer notes (hook map, investigation); the player docs live in apworld/sbg/docs
+/docs/
+
+# Saves from play-testing, named after real slots
+_backup*/
+
 # Editor and OS files
 .vs/
 .vscode/

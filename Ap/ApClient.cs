@@ -14,9 +14,6 @@ using SbgArchipelago.Core;
 
 namespace SbgArchipelago.Ap
 {
-    /// <summary>
-    /// The connection state of the Archipelago client.
-    /// </summary>
     internal enum ApConnectionState
     {
         Disconnected,
@@ -44,35 +41,6 @@ namespace SbgArchipelago.Ap
     }
 
     /// <summary>
-    /// How far one win condition has got.
-    /// </summary>
-    internal readonly struct GoalProgress
-    {
-        internal GoalProgress(GoalType goal, int holesDone, int holesRequired, bool isMet, int? underParTotal = null)
-        {
-            Goal = goal;
-            HolesDone = holesDone;
-            HolesRequired = holesRequired;
-            IsMet = isMet;
-            UnderParTotal = underParTotal;
-        }
-
-        internal GoalType Goal { get; }
-
-        /// <summary>Holes that count so far (finished well enough, finished at all, or with every check).</summary>
-        internal int HolesDone { get; }
-
-        /// <summary>Holes the goal needs.</summary>
-        internal int HolesRequired { get; }
-
-        /// <summary>Whether this goal is reached.</summary>
-        internal bool IsMet { get; }
-
-        /// <summary>For the total_under_par goal, the strokes under par of the best holes so far; otherwise null.</summary>
-        internal int? UnderParTotal { get; }
-    }
-
-    /// <summary>
     /// The state of every win condition after a hole, and which of them that hole moved on.
     /// </summary>
     internal readonly struct GoalReport
@@ -83,13 +51,10 @@ namespace SbgArchipelago.Ap
             Moved = moved;
         }
 
-        /// <summary>Every chosen win condition.</summary>
         internal IReadOnlyList<GoalProgress> Goals { get; }
 
-        /// <summary>The ones the hole just reported moved on.</summary>
         internal IReadOnlyList<GoalProgress> Moved { get; }
 
-        /// <summary>True when every chosen win condition is met.</summary>
         internal bool AllMet => Goals != null && Goals.Count > 0 && Goals.All(goal => goal.IsMet);
     }
 
@@ -122,9 +87,55 @@ namespace SbgArchipelago.Ap
         private bool skipBacklogEffects;
         private string ownSlotName;
 
+        private volatile IReadOnlyList<HintEntry> hints = new List<HintEntry>();
+
         internal ApClient(ApSaveStore store)
         {
             this.store = store;
+        }
+
+        /// <summary>
+        /// The slot's hints, kept up to date while connected. Safe to read from any thread.
+        /// </summary>
+        internal IReadOnlyList<HintEntry> Hints => hints;
+
+        /// <summary>
+        /// Whether a location is known to be checked: reported by this client or seen checked on the server.
+        /// </summary>
+        internal bool IsLocationChecked(long locationId)
+        {
+            lock (checkLock)
+            {
+                return reportedLocations.Contains(locationId);
+            }
+        }
+
+        /// <summary>
+        /// Whether an item with this exact name has been received (including the items the seed starts with).
+        /// </summary>
+        internal bool HasReceivedItem(string itemName)
+        {
+            lock (itemLock)
+            {
+                return receivedItemNames.Contains(itemName);
+            }
+        }
+
+        /// <summary>
+        /// The current progress of every win condition, or an empty list with no seed loaded.
+        /// </summary>
+        internal IReadOnlyList<GoalProgress> ReadGoals()
+        {
+            SlotSettings settings = Settings;
+            lock (checkLock)
+            {
+                if (save == null || settings == null)
+                {
+                    return new List<GoalProgress>();
+                }
+
+                return ReadGoalsLocked(settings);
+            }
         }
 
         /// <summary>
@@ -143,7 +154,7 @@ namespace SbgArchipelago.Ap
         /// Raised on a network thread when the player finds an item that belongs to another player.
         /// Arguments: item name, receiving player.
         /// </summary>
-        internal event Action<string, string> ItemSentToOtherPlayer;
+        internal event Action<string, string, string, bool> CheckSent;
 
         /// <summary>
         /// Raised on a network thread when another player's DeathLink arrives. Arguments: source, cause.
@@ -162,9 +173,20 @@ namespace SbgArchipelago.Ap
         /// </summary>
         internal event Action UnlocksChanged;
 
+        /// <summary>
+        /// Raised on a network thread whenever the slot's hint list changes.
+        /// </summary>
+        internal event Action HintsChanged;
+
         internal ApConnectionState State { get; private set; } = ApConnectionState.Disconnected;
 
         internal string StatusDetail { get; private set; } = "Not connected.";
+
+        /// <summary>
+        /// True once a login has succeeded in this game session, until the player disconnects on purpose. Restrictions
+        /// apply only while this is set; a seed restored from the last session does not set it.
+        /// </summary>
+        internal bool HasLiveSeed { get; private set; }
 
         /// <summary>
         /// The seed's settings. Null until a login has succeeded or a previous session was restored.
@@ -176,9 +198,6 @@ namespace SbgArchipelago.Ap
         /// </summary>
         internal UnlockState Unlocks { get; private set; } = new UnlockState();
 
-        /// <summary>
-        /// One line describing the connection and the current unlocks.
-        /// </summary>
         internal string DescribeStatus()
         {
             string unlocks = Settings == null
@@ -232,7 +251,6 @@ namespace SbgArchipelago.Ap
         /// Connects and logs in without blocking the caller.
         /// </summary>
         /// <param name="server">Host and port, such as "localhost:38281" or "archipelago.gg:38281".</param>
-        /// <param name="slotName">The player name from the YAML.</param>
         /// <param name="password">The server password, or empty for none.</param>
         internal void ConnectAsync(string server, string slotName, string password)
         {
@@ -257,7 +275,9 @@ namespace SbgArchipelago.Ap
             ArchipelagoSession closing = session;
             session = null;
             deathLinkService = null;
+            hints = new List<HintEntry>();
             State = ApConnectionState.Disconnected;
+            HasLiveSeed = false;
             StatusDetail = "Not connected.";
 
             try
@@ -266,6 +286,7 @@ namespace SbgArchipelago.Ap
             }
             catch (Exception exception)
             {
+                // The socket may already be gone; there is nothing more to close.
                 Plugin.Log.LogWarning($"[SBG-AP] Error while disconnecting: {exception.Message}");
             }
         }
@@ -274,7 +295,6 @@ namespace SbgArchipelago.Ap
         /// Reports a completed location. Sent at once when connected, otherwise queued (and saved) until the next
         /// login. A location is only ever reported once per seed.
         /// </summary>
-        /// <param name="locationId">The Archipelago location ID.</param>
         internal void ReportLocation(long locationId)
         {
             lock (checkLock)
@@ -297,9 +317,7 @@ namespace SbgArchipelago.Ap
         /// under par over the best holes, or holes with every check. Call after the hole's checks have been reported.
         /// In a co-op lobby the host calls this for every player's finish, so the best result of any player counts.
         /// </summary>
-        /// <param name="holeGlobalIndex">The hole's global index.</param>
         /// <param name="strokes">Strokes taken, including penalties.</param>
-        /// <param name="par">The hole's par.</param>
         /// <returns>The state of every win condition, and which of them this hole moved on.</returns>
         internal GoalReport UpdateGoal(int holeGlobalIndex, int strokes, int par)
         {
@@ -608,8 +626,8 @@ namespace SbgArchipelago.Ap
             ApSave existing = store.Load(seed, slotName);
             ApSave loaded = existing ?? new ApSave { Seed = seed, Slot = slotName };
             loaded.SlotData = new Dictionary<string, object>(success.SlotData);
-            // A teammate joining a co-op game in progress should not get every old trap and filler at once.
-            skipBacklogEffects = LateJoinPolicy.ShouldSkipBacklog(existing != null, newSession.Locations.AllLocationsChecked.Count);
+            // A machine with no save for this slot, joining a game that already has checks, is a teammate arriving mid-game. Their unlocks are still rebuilt from the full item list, but replaying every old trap and filler on them at once is skipped.
+            skipBacklogEffects = existing == null && newSession.Locations.AllLocationsChecked.Count > 0;
             if (skipBacklogEffects)
             {
                 Plugin.Log.LogInfo("[SBG-AP] Joining a game already in progress: items received so far will unlock things but not fire their one-off effects.");
@@ -634,12 +652,16 @@ namespace SbgArchipelago.Ap
             ResetForSave(loaded, new HashSet<long>(newSession.Locations.AllLocationsChecked));
             session = newSession;
             State = ApConnectionState.Connected;
+            HasLiveSeed = true;
             StatusDetail = $"Connected as slot {success.Slot} ({slotName}), apworld {settings.WorldVersion}, "
                 + $"score needed: {settings.ScoreNeeded}.";
             Plugin.Log.LogInfo($"[SBG-AP] {StatusDetail}");
             Plugin.Log.LogInfo("[SBG-AP] Co-op: everyone in the same lobby should connect to this same slot.");
 
             newSession.MessageLog.OnMessageReceived += OnLogMessage;
+            // In co-op a teammate's checks arrive here, so the tracker and the all-checks goal see the whole slot.
+            newSession.Locations.CheckedLocationsUpdated += OnCheckedLocationsUpdated;
+            TrackHints(newSession);
             EnableDeathLinkIfRequested(newSession, settings);
 
             // Subscribe first, then drain what already arrived, so no item falls between the two.
@@ -656,6 +678,62 @@ namespace SbgArchipelago.Ap
 
             FlushPendingLocations();
             SendGoalIfMet();
+        }
+
+        private void OnCheckedLocationsUpdated(System.Collections.ObjectModel.ReadOnlyCollection<long> newChecks)
+        {
+            lock (checkLock)
+            {
+                foreach (long id in newChecks)
+                {
+                    reportedLocations.Add(id);
+                }
+            }
+        }
+
+        // Keeps the hint list current. The callback runs on a network thread and gets every hint of this slot.
+        private void TrackHints(ArchipelagoSession newSession)
+        {
+            try
+            {
+                newSession.Hints.TrackHints(
+                    updated =>
+                    {
+                        hints = ResolveHints(newSession, updated);
+                        HintsChanged?.Invoke();
+                    },
+                    retrieveCurrentlyUnlockedHints: true);
+            }
+            catch (Exception exception)
+            {
+                Plugin.Log.LogWarning($"[SBG-AP] Could not follow the hints, so the tracker will not list them: {exception.Message}");
+            }
+        }
+
+        private static IReadOnlyList<HintEntry> ResolveHints(ArchipelagoSession activeSession, Hint[] updated)
+        {
+            var entries = new List<HintEntry>();
+            foreach (Hint hint in updated ?? new Hint[0])
+            {
+                try
+                {
+                    string receiverGame = activeSession.Players.GetPlayerInfo(hint.ReceivingPlayer)?.Game;
+                    string finderGame = activeSession.Players.GetPlayerInfo(hint.FindingPlayer)?.Game;
+                    entries.Add(new HintEntry(
+                        activeSession.Items.GetItemName(hint.ItemId, receiverGame) ?? $"Item {hint.ItemId}",
+                        activeSession.Locations.GetLocationNameFromId(hint.LocationId, finderGame) ?? $"Location {hint.LocationId}",
+                        activeSession.Players.GetPlayerAlias(hint.FindingPlayer),
+                        activeSession.Players.GetPlayerAlias(hint.ReceivingPlayer),
+                        hint.Entrance,
+                        hint.Found));
+                }
+                catch (Exception exception)
+                {
+                    Plugin.Log.LogWarning($"[SBG-AP] Skipped a hint that could not be read: {exception.Message}");
+                }
+            }
+
+            return entries;
         }
 
         private void EnableDeathLinkIfRequested(ArchipelagoSession newSession, SlotSettings settings)
@@ -693,9 +771,11 @@ namespace SbgArchipelago.Ap
                 return;
             }
 
-            if (message is ItemSendLogMessage sent && sent.IsSenderTheActivePlayer && !sent.IsReceiverTheActivePlayer)
+            // Every client on the slot gets this same server message, so in co-op all of them show the same notice,
+            // whoever finished the hole.
+            if (message is ItemSendLogMessage sent && sent.IsSenderTheActivePlayer)
             {
-                ItemSentToOtherPlayer?.Invoke(sent.Item.ItemName, sent.Receiver.Name);
+                CheckSent?.Invoke(sent.Item.LocationName, sent.Item.ItemName, sent.Receiver.Name, sent.IsReceiverTheActivePlayer);
             }
         }
 
@@ -758,6 +838,7 @@ namespace SbgArchipelago.Ap
             }
             catch (Exception exception)
             {
+                // The login is being refused anyway, so a failed close does not change the outcome.
                 Plugin.Log.LogWarning($"[SBG-AP] Error while closing the rejected session: {exception.Message}");
             }
 

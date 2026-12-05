@@ -10,8 +10,10 @@ namespace SbgArchipelago.Core
     /// </summary>
     internal sealed class HintContext
     {
-        internal HintContext(IReadOnlyList<string> holeAccessItems, IReadOnlyList<string> courses, bool unlocksWholeCourses)
+        internal HintContext(
+            IReadOnlyList<string> holeAccessItems, IReadOnlyList<string> courses, bool unlocksWholeCourses, IReadOnlyList<string> holeBoxItems = null)
         {
+            HoleBoxItems = holeBoxItems ?? new List<string>();
             HoleAccessItems = holeAccessItems ?? new List<string>();
             Courses = courses ?? new List<string>();
             UnlocksWholeCourses = unlocksWholeCourses;
@@ -19,6 +21,9 @@ namespace SbgArchipelago.Core
 
         /// <summary>Every hole's access item name, such as "Hole Access: Coast 3 - Cove".</summary>
         internal IReadOnlyList<string> HoleAccessItems { get; }
+
+        /// <summary>The item that unlocks the item boxes on each hole (same order as the access items); empty strings when not locked.</summary>
+        internal IReadOnlyList<string> HoleBoxItems { get; }
 
         /// <summary>The courses in the seed, such as "Coast".</summary>
         internal IReadOnlyList<string> Courses { get; }
@@ -56,8 +61,8 @@ namespace SbgArchipelago.Core
     }
 
     /// <summary>
-    /// Turns what a player types after "!hint" into the exact item name Archipelago needs, so they do not have to know that a
-    /// hole is called "Hole Access: Coast 3 - Cove". Pure logic with no game dependencies.
+    /// Turns what a player types after "!hint" into the exact item name Archipelago needs, so they do not have to know
+    /// that a hole is called "Hole Access: Coast 3 - Cove".
     /// </summary>
     internal static class HintResolver
     {
@@ -103,11 +108,6 @@ namespace SbgArchipelago.Core
 
         private static readonly string[] BoxPrefixes = { "item box ", "itembox ", "box ", "item " };
 
-        /// <summary>
-        /// Works out which item a player means.
-        /// </summary>
-        /// <param name="query">What was typed after "!hint".</param>
-        /// <param name="context">What the seed offers.</param>
         internal static HintResolution Resolve(string query, HintContext context)
         {
             string text = (query ?? string.Empty).Trim();
@@ -128,6 +128,12 @@ namespace SbgArchipelago.Core
                 return HintResolution.Found(keyword);
             }
 
+            HintResolution boxLock = ResolveBoxLock(text, context);
+            if (boxLock.IsResolved || boxLock.IsAmbiguous)
+            {
+                return boxLock;
+            }
+
             HintResolution box = ResolveBoxItem(text);
             return box.IsResolved || box.IsAmbiguous ? box : ResolveHoleOrCourse(text, context);
         }
@@ -137,7 +143,8 @@ namespace SbgArchipelago.Core
         {
             IEnumerable<string> names = context.HoleAccessItems
                 .Concat(context.Courses.Select(course => course + COURSE_SUFFIX))
-                .Concat(BoxItemTypes.Select(type => BOX_PREFIX + type));
+                .Concat(BoxItemTypes.Select(type => BOX_PREFIX + type))
+                .Concat(context.HoleBoxItems.Where(item => !string.IsNullOrEmpty(item)));
             return names.FirstOrDefault(name => string.Equals(name, text, StringComparison.OrdinalIgnoreCase));
         }
 
@@ -160,6 +167,20 @@ namespace SbgArchipelago.Core
                     return ItemNames.DIVE;
                 case "jump":
                     return ItemNames.JUMP;
+                case "overcharge":
+                case "sidespin":
+                case "overcharge control":
+                case "overcharge sidespin":
+                    return ItemNames.OVERCHARGE;
+                case "speed":
+                case "player speed":
+                case "playerspeed":
+                case "progressive speed":
+                case "progressive player speed":
+                    return ItemNames.PLAYER_SPEED;
+                case "wind":
+                case "progressive wind":
+                    return ItemNames.WIND;
             }
 
             return TryReadAngle(normalized, out int angle) ? $"Angle {angle}" : null;
@@ -201,6 +222,59 @@ namespace SbgArchipelago.Core
             return matches.Count > 1 && (hadPrefix || matches.Count <= MAX_CHOICES)
                 ? HintResolution.Several(matches.Take(MAX_CHOICES).Select(type => BOX_PREFIX + type).ToList())
                 : HintResolution.Nothing;
+        }
+
+        // "boxes snow 9" or "item boxes cove": the item that unlocks the item boxes on that hole (or course).
+        private static HintResolution ResolveBoxLock(string text, HintContext context)
+        {
+            string normalized = Normalize(text);
+            string rest = null;
+            foreach (string prefix in new[] { "item boxes ", "boxes ", "box lock ", "box locks " })
+            {
+                if (normalized.StartsWith(prefix))
+                {
+                    rest = normalized.Substring(prefix.Length).Trim();
+                    break;
+                }
+            }
+
+            if (rest == null || rest.Length == 0 || context.HoleBoxItems.Count == 0)
+            {
+                return HintResolution.Nothing;
+            }
+
+            HintResolution target = ResolveHoleOrCourse(rest, context);
+            if (!target.IsResolved)
+            {
+                return target;
+            }
+
+            int index = BoxLockIndex(target.ItemName, context);
+            bool hasLock = index >= 0 && index < context.HoleBoxItems.Count && !string.IsNullOrEmpty(context.HoleBoxItems[index]);
+            return hasLock ? HintResolution.Found(context.HoleBoxItems[index]) : HintResolution.Nothing;
+        }
+
+        // The position of a hole's access item, or of the first hole of a course for a "Coast Access" item.
+        private static int BoxLockIndex(string accessItem, HintContext context)
+        {
+            for (int index = 0; index < context.HoleAccessItems.Count; index++)
+            {
+                if (context.HoleAccessItems[index] == accessItem)
+                {
+                    return index;
+                }
+            }
+
+            string course = accessItem.EndsWith(COURSE_SUFFIX) ? accessItem.Substring(0, accessItem.Length - COURSE_SUFFIX.Length) : accessItem;
+            for (int index = 0; index < context.HoleAccessItems.Count; index++)
+            {
+                if (HoleLabel(context.HoleAccessItems[index]).StartsWith(course + " "))
+                {
+                    return index;
+                }
+            }
+
+            return -1;
         }
 
         private static HintResolution ResolveHoleOrCourse(string text, HintContext context)

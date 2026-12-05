@@ -475,81 +475,81 @@
     "global_index": 59,
     "course": "Snow",
     "course_hole_number": 6,
-    "name": "Aurora Village",
+    "name": "Frost Pin",
     "par": 4,
-    "scene": "Snow 13"
+    "scene": "Snow 10"
   },
   {
     "global_index": 60,
     "course": "Snow",
     "course_hole_number": 7,
-    "name": "Brink",
+    "name": "Aurora Village",
     "par": 4,
-    "scene": "Snow 14"
+    "scene": "Snow 13"
   },
   {
     "global_index": 61,
     "course": "Snow",
     "course_hole_number": 8,
-    "name": "Icebreaker",
-    "par": 5,
-    "scene": "Snow 16"
+    "name": "Brink",
+    "par": 4,
+    "scene": "Snow 14"
   },
   {
     "global_index": 62,
     "course": "Snow",
     "course_hole_number": 9,
-    "name": "Bobsleigh",
-    "par": 3,
-    "scene": "Snow 18"
+    "name": "Icebreaker",
+    "par": 5,
+    "scene": "Snow 16"
   },
   {
     "global_index": 63,
     "course": "Snow",
     "course_hole_number": 10,
-    "name": "Gorge",
-    "par": 4,
-    "scene": "Snow 6"
+    "name": "Bobsleigh",
+    "par": 3,
+    "scene": "Snow 18"
   },
   {
     "global_index": 64,
     "course": "Snow",
     "course_hole_number": 11,
-    "name": "Slippery Slope",
-    "par": 5,
-    "scene": "Snow 7"
+    "name": "Gorge",
+    "par": 4,
+    "scene": "Snow 6"
   },
   {
     "global_index": 65,
     "course": "Snow",
     "course_hole_number": 12,
-    "name": "Ice Skating",
+    "name": "Slippery Slope",
     "par": 5,
-    "scene": "Snow 2"
+    "scene": "Snow 7"
   },
   {
     "global_index": 66,
     "course": "Snow",
     "course_hole_number": 13,
-    "name": "Mountain Ridge",
-    "par": 6,
-    "scene": "Snow 8"
+    "name": "Ice Skating",
+    "par": 5,
+    "scene": "Snow 2"
   },
   {
     "global_index": 67,
     "course": "Snow",
     "course_hole_number": 14,
-    "name": "Outcrop",
-    "par": 5,
-    "scene": "Snow 9"
+    "name": "Mountain Ridge",
+    "par": 6,
+    "scene": "Snow 8"
   },
   {
     "global_index": 68,
     "course": "Snow",
     "course_hole_number": 15,
-    "name": "Frost Pin",
-    "par": 4,
-    "scene": "Snow 10"
+    "name": "Outcrop",
+    "par": 5,
+    "scene": "Snow 9"
   },
   {
     "global_index": 69,

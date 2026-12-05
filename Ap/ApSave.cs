@@ -51,7 +51,6 @@ namespace SbgArchipelago.Ap
 
     /// <summary>
     /// Reads and writes <see cref="ApSave"/> files, one per seed and slot, plus a pointer to the most recent one.
-    /// Pure file handling with no game dependencies.
     /// </summary>
     internal sealed class ApSaveStore
     {

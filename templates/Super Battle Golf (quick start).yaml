@@ -12,6 +12,8 @@ Super Battle Golf:
   #   hole_count       finish goal_hole_count holes
   #   total_under_par  be goal_under_par strokes under par over your best goal_hole_count holes
   #   all_checks       complete every check on goal_hole_count holes
+  # Do not leave this list empty. For "finish 40 holes at par or better" use:
+  #   goals: [hole_count]  with  goal_hole_count: 40  and  goal_score: par
   goals:
     - all_holes
   goal_hole_count: 18       # Used by hole_count, total_under_par and all_checks.
@@ -20,14 +22,24 @@ Super Battle Golf:
   # What you start with.
   starting_hole_count: 18   # Holes unlocked from the start (each other hole is an item to find).
   starting_angles: ["0", "60"]  # Aim angles you can use from the start. Putting (0) is always allowed.
-  starting_power_cap: 20    # Power cap (percent) before any Progressive Power Cap item.
+  starting_power_cap: 25    # Power cap (percent) before any Progressive Power Cap item.
   starting_box_item_count: 2  # Random item box items you start with. 0 means boxes give nothing until you find one.
 
   # Abilities that have to be found. Use from_start to leave them alone.
   dive_unlock: item         # item or from_start
   jump_unlock: item         # item or from_start
 
+  # Settings you can find, or leave free. See "Super Battle Golf.yaml" for restrict_angles, restrict_power and restrict_holes.
+  player_speed_mode: progressive  # progressive (Progressive Player Speed items), locked or free.
+  wind_mode: progressive    # progressive (Progressive Wind items), locked (Low) or free.
+  par_time: "on"            # on, off (no time pressure per hole) or free (the lobby decides).
+
+  # Item boxes and the swing.
+  box_lock_mode: per_hole   # off, per_hole (find each hole's Item Boxes item) or per_course.
+  sidespin_mode: item       # item (Overcharge Control turns sidespin off), locked or free.
+  solo_item_pool: 0         # 0 = a custom pool of every item when playing alone (see solo_item_weights), 1 to 4 = a game pool.
+
   # Extra fun. 0 turns them off.
   trap_percentage: 0        # Percent of filler replaced by traps (for example 10).
-  buff_percentage: 0        # Percent of filler replaced by helpful buffs (for example 10).
-  death_link: false         # Eliminations send everyone with DeathLink on back to the tee.
+  buff_percentage: 20       # Percent of filler replaced by helpful buffs; the rest is consumables (an item given at once).
+  death_link: false         # A death sends everyone with DeathLink back to the driving range.

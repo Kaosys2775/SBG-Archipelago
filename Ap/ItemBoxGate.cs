@@ -19,9 +19,6 @@ namespace SbgArchipelago.Ap
         // which items (Coffee by default) are unlocked from the start, and may be empty.
         internal const ItemType NOTHING = ItemType.None;
 
-        /// <summary>
-        /// True when boxes are limited to the item types the player has received.
-        /// </summary>
         internal static bool IsRestricted =>
             UnlockGate.IsActive && Plugin.Client.Settings.ItemBoxMode == ItemBoxMode.UnlockedOnly;
 
@@ -68,7 +65,7 @@ namespace SbgArchipelago.Ap
             return Enum.GetValues(typeof(ItemType)).Cast<ItemType>().Where(itemType => itemType != ItemType.None).ToList();
         }
 
-        private static bool IsMobilitySpawner(ItemSpawnerSettings spawner)
+        internal static bool IsMobilitySpawner(ItemSpawnerSettings spawner)
         {
             return SingletonNetworkBehaviour<MatchSetupRules>.HasInstance
                 && spawner == SingletonNetworkBehaviour<MatchSetupRules>.Instance.mobilityItemSpawnerSettings;

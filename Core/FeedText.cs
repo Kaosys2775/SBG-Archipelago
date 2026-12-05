@@ -3,23 +3,21 @@ using System.Text;
 namespace SbgArchipelago.Core
 {
     /// <summary>
-    /// The short messages shown in the on-screen feed. Pure text logic with no game dependencies.
+    /// The short messages shown in the on-screen feed.
     /// </summary>
     internal static class FeedText
     {
         /// <summary>
         /// The message for an item that has just been received.
         /// </summary>
-        /// <param name="kind">What kind of item it is.</param>
-        /// <param name="itemName">The item's name.</param>
-        /// <param name="sender">The player who found it.</param>
         /// <param name="isFromSelf">True when the player found it in their own world.</param>
-        /// <param name="powerCapPercent">The power cap after this item, used for power cap items.</param>
+        /// <param name="level">The value after this item for progressive items: the power cap or top speed in percent,
+        /// or the number of wind settings unlocked.</param>
         /// <returns>
         /// The text, or null for items that announce themselves some other way: the filler item says what it gave
         /// when it is handed over, and a trap says what it did when it fires.
         /// </returns>
-        internal static string ForReceived(ItemKind kind, string itemName, string sender, bool isFromSelf, int powerCapPercent)
+        internal static string ForReceived(ItemKind kind, string itemName, string sender, bool isFromSelf, int level)
         {
             string text;
             switch (kind)
@@ -38,7 +36,19 @@ namespace SbgArchipelago.Core
                     text = "Free Aim unlocked: aim at any angle";
                     break;
                 case ItemKind.PowerCap:
-                    text = $"Power cap raised to {powerCapPercent}%";
+                    text = $"Power cap raised to {level}%";
+                    break;
+                case ItemKind.PlayerSpeed:
+                    text = $"Player speed can now go up to {level}%";
+                    break;
+                case ItemKind.Wind:
+                    text = $"Wind setting unlocked: {WindName(level)}";
+                    break;
+                case ItemKind.Overcharge:
+                    text = "Overcharge Control found: you can turn overcharge sidespin off";
+                    break;
+                case ItemKind.BoxLock:
+                    text = $"Item boxes unlocked: {ItemNames.BoxLockTarget(itemName)}";
                     break;
                 case ItemKind.Dive:
                     text = "Dive unlocked";
@@ -59,6 +69,22 @@ namespace SbgArchipelago.Core
             }
 
             return isFromSelf ? text : $"{text} (from {sender})";
+        }
+
+        // The wind setting the Nth Progressive Wind item unlocks (Low is always available).
+        private static string WindName(int unlockedSteps)
+        {
+            switch (unlockedSteps)
+            {
+                case 1:
+                    return "Off";
+                case 2:
+                    return "Moderate";
+                case 3:
+                    return "High";
+                default:
+                    return "Escalating";
+            }
         }
 
         /// <summary>
@@ -83,11 +109,40 @@ namespace SbgArchipelago.Core
         }
 
         /// <summary>
-        /// The message for an item the player found that belongs to somebody else.
+        /// The message when a check is sent. An item for the player themselves is announced separately when it
+        /// arrives, so only an item for somebody else names it here.
         /// </summary>
-        internal static string ForSent(string itemName, string receiver)
+        /// <param name="isForSelf">True when the item is for this slot.</param>
+        internal static string ForCheck(string locationName, string itemName, string receiver, bool isForSelf)
         {
-            return $"Sent {itemName} to {receiver}";
+            return isForSelf
+                ? $"Check sent: {locationName}"
+                : $"Check sent: {locationName} - {itemName} for {receiver}";
+        }
+
+        /// <summary>
+        /// The message when a hole is finished but the seed's score requirement was not met, so no check was sent.
+        /// </summary>
+        internal static string ForNoCheck(ScoreNeeded needed)
+        {
+            string requirement;
+            switch (needed)
+            {
+                case ScoreNeeded.Par:
+                    requirement = "par or better";
+                    break;
+                case ScoreNeeded.Birdie:
+                    requirement = "a birdie or better";
+                    break;
+                case ScoreNeeded.Eagle:
+                    requirement = "an eagle or better";
+                    break;
+                default:
+                    requirement = "a finished hole";
+                    break;
+            }
+
+            return $"No check for this hole: this seed needs {requirement} (score_needed)";
         }
 
         /// <summary>
@@ -101,9 +156,6 @@ namespace SbgArchipelago.Core
         /// <summary>
         /// The message after a goal that is not "holes at a score" moved on.
         /// </summary>
-        /// <param name="goal">Which goal the seed has.</param>
-        /// <param name="holesDone">Holes counted so far.</param>
-        /// <param name="holesRequired">Holes the goal needs.</param>
         /// <param name="underParTotal">For the total_under_par goal, the strokes under par of the best holes so far.</param>
         /// <param name="goalUnderPar">For the total_under_par goal, the strokes under par it asks for.</param>
         /// <param name="goalScore">For the hole goals, how well a hole must be played.</param>
@@ -128,9 +180,6 @@ namespace SbgArchipelago.Core
             return strokesUnderPar > 0 ? $"-{strokesUnderPar}" : strokesUnderPar < 0 ? $"+{-strokesUnderPar}" : "E";
         }
 
-        /// <summary>
-        /// The message when the goal has been reached.
-        /// </summary>
         internal static string ForGoalComplete()
         {
             return "Goal complete! Every win condition is met.";

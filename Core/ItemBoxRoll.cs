@@ -4,8 +4,7 @@ using System.Collections.Generic;
 namespace SbgArchipelago.Core
 {
     /// <summary>
-    /// Picks an item from a weighted list while ignoring entries that are not allowed. Pure logic with no game
-    /// dependencies.
+    /// Picks an item from a weighted list while ignoring entries that are not allowed.
     /// </summary>
     internal static class ItemBoxRoll
     {
@@ -13,11 +12,9 @@ namespace SbgArchipelago.Core
         /// Chooses among the allowed entries in proportion to their weights.
         /// </summary>
         /// <typeparam name="T">The item type.</typeparam>
-        /// <param name="weightedEntries">Every entry with its weight.</param>
         /// <param name="isAllowed">Whether an entry may be chosen.</param>
         /// <param name="roll">A random number from 0 (inclusive) to 1 (exclusive).</param>
         /// <param name="fallback">Returned when no allowed entry has any weight.</param>
-        /// <returns>The chosen entry, or the fallback.</returns>
         internal static T Pick<T>(
             IReadOnlyList<KeyValuePair<T, float>> weightedEntries,
             Func<T, bool> isAllowed,

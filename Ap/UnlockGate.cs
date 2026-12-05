@@ -18,10 +18,12 @@ namespace SbgArchipelago.Ap
         internal static bool IsEnabled => sessionOverride ?? Plugin.EnforceUnlocks.Value;
 
         /// <summary>
-        /// True when an Archipelago seed is loaded (connected, or restored from the last session) and restrictions
-        /// are switched on. With no seed the game plays as normal.
+        /// True when a seed is live (logged in this game session and not disconnected on purpose) and restrictions
+        /// are switched on. Before the first connection, or after apDisconnect, the game plays as normal. A dropped
+        /// connection keeps the rules, so unplugging the network is no way around them.
         /// </summary>
-        internal static bool IsActive => IsEnabled && Plugin.Client.Settings != null;
+        internal static bool IsActive =>
+            IsEnabled && Plugin.Client.Settings != null && Plugin.Client.HasLiveSeed;
 
         /// <summary>
         /// Switches restrictions on or off until the game closes, without changing the config file.
@@ -67,6 +69,62 @@ namespace SbgArchipelago.Ap
         private const float POWER_SURGE_FACTOR = 2f;
 
         /// <summary>
+        /// Whether the power cap is in force: the seed restricts power, or apTest is play-testing with a set cap.
+        /// </summary>
+        internal static bool IsPowerCapApplied =>
+            IsActive && (Plugin.Client.Settings.RestrictPower || TestProfile != null);
+
+        /// <summary>
+        /// The Swing Power as gameplay should read it: the cap when power is restricted, otherwise the lobby's own
+        /// value, and doubled by a Power Surge either way.
+        /// </summary>
+        internal static float SwingPowerFor(float lobbyValue)
+        {
+            if (IsPowerCapApplied)
+            {
+                return PowerCapFraction;
+            }
+
+            return TrapState.IsPowerSurge ? lobbyValue * POWER_SURGE_FACTOR : lobbyValue;
+        }
+
+        /// <summary>
+        /// The highest player speed allowed, in percent. Only meaningful while a seed has progressive player speed.
+        /// </summary>
+        internal static int PlayerSpeedCapPercent
+        {
+            get
+            {
+                SlotSettings settings = Plugin.Client.Settings;
+                return RuleLimits.SpeedCapPercent(
+                    Plugin.Client.Unlocks.PlayerSpeedSteps, settings.PlayerSpeedIncrement, settings.MaxPlayerSpeed);
+            }
+        }
+
+        /// <summary>
+        /// True while the Overcharge Sidespin rule is held on: always in locked mode, and in item mode until the Overcharge
+        /// Control item has been found.
+        /// </summary>
+        internal static bool IsSidespinLocked
+        {
+            get
+            {
+                SlotSettings settings = Plugin.Client.Settings;
+                switch (settings.SidespinMode)
+                {
+                    case RuleMode.Locked:
+                        return true;
+                    case RuleMode.Progressive:
+                        return !Plugin.Client.Unlocks.HasOvercharge;
+                    default:
+                        return false;
+                }
+            }
+        }
+
+        internal static int WindSteps => Plugin.Client.Unlocks.WindSteps;
+
+        /// <summary>
         /// The multiplier applied to swing power: the cap as a fraction of full power, doubled during a Power Surge.
         /// </summary>
         internal static float PowerCapFraction =>
@@ -76,7 +134,6 @@ namespace SbgArchipelago.Ap
         /// The angle the player may actually aim at, given what the game asked for.
         /// </summary>
         /// <param name="requested">The angle the game is trying to set.</param>
-        /// <param name="current">The angle currently set.</param>
         /// <returns>The requested angle if allowed, otherwise the next unlocked one in the direction of travel.</returns>
         internal static float AllowedPitch(float requested, float current)
         {
@@ -88,6 +145,11 @@ namespace SbgArchipelago.Ap
             if (TrapState.IsAngleLocked)
             {
                 return TrapState.LockedAngle;
+            }
+
+            if (!Plugin.Client.Settings.RestrictAngles)
+            {
+                return requested;
             }
 
             UnlockState unlocks = Plugin.Client.Unlocks;

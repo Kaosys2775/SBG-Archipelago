@@ -110,6 +110,26 @@ namespace SbgArchipelago
             Check(Count(joined, twoMissing[0].ToString()) == 1, $"first check sent once ({joined})");
             Check(Count(joined, twoMissing[1].ToString()) == 1, "second check sent once");
 
+            Console.WriteLine("4b2. A check sent by one player on the slot is announced to every player on it (co-op)");
+            string noticeFolder = Path.Combine(Path.GetTempPath(), "m4harness-notice-" + Guid.NewGuid().ToString("N"));
+            var noticeMate = new ApClient(new ApSaveStore(noticeFolder));
+            noticeMate.ConnectAsync(Server, "Tester", "");
+            WaitFor(() => noticeMate.State == ApConnectionState.Connected);
+            long noticeLocation = restarted.Settings.HolesWithLocations
+                .SelectMany(hole => restarted.Settings.ExpectedLocationsFor(hole))
+                .First(id => !restarted.IsLocationChecked(id));
+            int hostNotices = 0;
+            int mateNotices = 0;
+            restarted.CheckSent += (location, item, receiver, isForSelf) => hostNotices++;
+            noticeMate.CheckSent += (location, item, receiver, isForSelf) => mateNotices++;
+            restarted.ReportLocation(noticeLocation);
+            WaitFor(() => hostNotices > 0 && mateNotices > 0, 8);
+            Check(hostNotices > 0 && mateNotices > 0, $"both players got the notice ({hostNotices} and {mateNotices})");
+            WaitFor(() => noticeMate.IsLocationChecked(noticeLocation), 8);
+            Check(noticeMate.IsLocationChecked(noticeLocation), "the teammate sees the check as done");
+            noticeMate.Disconnect();
+            try { Directory.Delete(noticeFolder, true); } catch { }
+
             Console.WriteLine("4c. DeathLink in both directions");
             Check(restarted.Settings.DeathLink, "the seed has DeathLink on");
             string receivedSource = null, receivedCause = null;
@@ -128,6 +148,22 @@ namespace SbgArchipelago
             WaitFor(() => otherGotSource != null, 5);
             Check(otherGotSource == "Tester" && otherGotCause == "Tester went out of bounds", $"the other client received our DeathLink ({otherGotSource}: {otherGotCause})");
             other.Socket.DisconnectAsync();
+
+            Console.WriteLine("4c2. A DeathLink reaches the other clients on the same slot, and does not come back to the sender");
+            string deathMateFolder = Path.Combine(Path.GetTempPath(), "m4harness-deathmate-" + Guid.NewGuid().ToString("N"));
+            var deathMate = new ApClient(new ApSaveStore(deathMateFolder));
+            string mateGotSource = null;
+            deathMate.DeathLinkReceived += (source, cause) => mateGotSource = source;
+            deathMate.ConnectAsync(Server, "Tester", "");
+            WaitFor(() => deathMate.State == ApConnectionState.Connected);
+            receivedSource = null;
+            restarted.SendDeathLink("Tester fell into the water");
+            WaitFor(() => mateGotSource != null, 5);
+            Thread.Sleep(1000);
+            Check(mateGotSource == "Tester", $"a client on the same slot received it (source: {mateGotSource})");
+            Check(receivedSource == null, "the sender did not get its own DeathLink back");
+            deathMate.Disconnect();
+            try { Directory.Delete(deathMateFolder, true); } catch { }
 
             Console.WriteLine("4d. Reaching the goal is sent to the server");
             // The throwaway seed uses the default goal (every hole at par or better), so every hole in it must count.

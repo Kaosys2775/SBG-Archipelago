@@ -6,7 +6,7 @@ namespace SbgArchipelago.Core
     /// <summary>
     /// The real chances of an item box giving each item while boxes are restricted to the unlocked items. Locked items are
     /// taken out of the game's own item pool and the rest keep their relative weights, so the odds look like the lobby's
-    /// (classic) odds and become exactly those once everything is unlocked. Pure logic with no game dependencies.
+    /// (classic) odds and become exactly those once everything is unlocked.
     /// </summary>
     internal static class ItemBoxOdds
     {

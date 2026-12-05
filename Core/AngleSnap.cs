@@ -4,11 +4,10 @@ using System.Collections.Generic;
 namespace SbgArchipelago.Core
 {
     /// <summary>
-    /// Restricts the aim angle to the unlocked set. Pure logic with no game dependencies.
-    ///
-    /// The game changes the angle in small steps, so rounding to the nearest unlocked angle would pin the player
-    /// at 0 forever (1 degree rounds back to 0). Instead a change snaps to the next unlocked angle in the direction
-    /// the player is moving, so each press steps from one unlocked angle to the next.
+    /// Restricts the aim angle to the unlocked set. The game changes the angle in small steps, so rounding to the
+    /// nearest unlocked angle would pin the player at 0 forever (1 degree rounds back to 0). Instead a change snaps to
+    /// the next unlocked angle in the direction the player is moving, so each press steps from one unlocked angle to
+    /// the next.
     /// </summary>
     internal static class AngleSnap
     {
@@ -18,7 +17,6 @@ namespace SbgArchipelago.Core
         /// Picks the angle that should actually be used.
         /// </summary>
         /// <param name="requested">The angle the game is trying to set.</param>
-        /// <param name="current">The angle currently set.</param>
         /// <param name="unlockedAscending">The unlocked angles in ascending order; must contain 0.</param>
         /// <returns>The requested angle if it is unlocked, otherwise the next unlocked one in the direction of travel.</returns>
         internal static float Snap(float requested, float current, IReadOnlyList<int> unlockedAscending)

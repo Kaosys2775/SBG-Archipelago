@@ -34,7 +34,7 @@ game: Super Battle Golf
 requires:
   version: 0.6.8 # Version of Archipelago required for this yaml to work as expected.
   game:
-    Super Battle Golf: 0.9.0 # Version of the world required for this yaml to work as expected.
+    Super Battle Golf: 0.11.0 # Version of the world required for this yaml to work as expected.
 
 Super Battle Golf:
   ################
@@ -100,7 +100,7 @@ Super Battle Golf:
     random-range-1-82: 0 # random value between 1 and 82
 
   goal_under_par:
-    # Strokes under par you need in total when goal is total_under_par (9 means -9 over goal_hole_count holes).
+    # Strokes under par you need in total when goals includes total_under_par (9 means -9 over goal_hole_count holes).
     # 
     # Each hole counts its best result, and only your best goal_hole_count holes are added up.
     #
@@ -237,7 +237,7 @@ Super Battle Golf:
 
   angle_pool:
     # Angles (degrees) that become items you must find. Starting angles are removed from this pool.
-    ['20', '30', '45', '10']
+    ['10', '20', '30', '45']
 
   free_aim_item:
     # Add a "Free Aim" item that unlocks every angle between 0 and the maximum.
@@ -252,7 +252,7 @@ Super Battle Golf:
     # You can define additional values between the minimum and maximum values.
     # Minimum value is 5
     # Maximum value is 100
-    20: 50
+    25: 50
     random: 0
     random-low: 0 # random value weighted towards lower values
     random-high: 0 # random value weighted towards higher values
@@ -261,16 +261,93 @@ Super Battle Golf:
   power_cap_steps:
     # How many Progressive Power Cap items there are. Together they raise the cap from its start to 100%.
     # 
-    # The default of 8 steps from the default 20% start adds 10 percentage points each.
+    # The default of 3 steps from the default 25% start adds 25 percentage points each: 50%, 75% and 100%.
     #
     # You can define additional values between the minimum and maximum values.
     # Minimum value is 1
     # Maximum value is 10
-    8: 50
+    3: 50
     random: 0
     random-low: 0 # random value weighted towards lower values
     random-high: 0 # random value weighted towards higher values
     random-range-1-10: 0 # random value between 1 and 10
+
+  early_power:
+    # Place every Progressive Power Cap item early in the multiworld, in the first spheres.
+    # 
+    # Most holes cannot be finished at par with a low power cap, so this keeps the first part of the game playable. Turn it
+    # off to let the power items land anywhere.
+    'false': 0
+    'true': 50
+
+  restrict_angles:
+    # Lock the aim angles until you find them. Turn off to aim at any angle from the start, with no angle items.
+    'false': 0
+    'true': 50
+
+  restrict_power:
+    # Cap your swing power until you find Progressive Power Cap items. Turn off to leave swing power to the lobby.
+    'false': 0
+    'true': 50
+
+  restrict_holes:
+    # Lock holes (or courses) until you find them. Turn off to play every hole from the start, with no hole items.
+    'false': 0
+    'true': 50
+
+  player_speed_mode:
+    # How the lobby's Player Speed setting is handled.
+    # 
+    # progressive: speed starts at 100% and each Progressive Player Speed item raises the highest allowed speed.
+    # locked: speed stays at 100%. free: the lobby decides.
+    progressive: 50
+    locked: 0
+    free: 0
+
+  player_speed_steps:
+    # How many Progressive Player Speed items there are, when player speed is progressive.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 1
+    # Maximum value is 8
+    4: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-1-8: 0 # random value between 1 and 8
+
+  max_player_speed:
+    # The highest player speed (percent) once every Progressive Player Speed item is found.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 150
+    # Maximum value is 500
+    300: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-150-500: 0 # random value between 150 and 500
+
+  wind_mode:
+    # How the lobby's Wind setting is handled.
+    # 
+    # progressive: wind starts on Low and each Progressive Wind item unlocks the next setting (Off, Moderate, High,
+    # Escalating). locked: wind stays on Low. free: the lobby decides.
+    progressive: 50
+    locked: 0
+    free: 0
+
+  wind_unlock_steps:
+    # How many Progressive Wind items there are, when wind is progressive: 1 unlocks Off, 2 Moderate, 3 High, 4 Escalating.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 1
+    # Maximum value is 4
+    3: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-1-4: 0 # random value between 1 and 4
 
   dive_unlock:
     # Whether diving is something you have to earn.
@@ -287,6 +364,15 @@ Super Battle Golf:
     # item: jumping is locked until you find the Jump item. This is the default.
     from_start: 0
     item: 50
+
+  sidespin_mode:
+    # The game's "Overcharge Sidespin" rule: an overcharged swing gets a random side spin.
+    # 
+    # item: the rule is on and locked until you find the Overcharge Control item, then the lobby decides (so you can turn it
+    # off). locked: always on. free: the lobby decides from the start.
+    item: 50
+    locked: 0
+    free: 0
 
   ##############
   # Item Boxes #
@@ -322,29 +408,48 @@ Super Battle Golf:
     random-range-0-17: 0 # random value between 0 and 17
 
   solo_item_pool:
-    # Which item pool item boxes use when you play alone, from 1 (the "in the lead" pool) up to 4 (furthest behind).
+    # Which item pool item boxes use when you play alone.
     # 
-    # Playing alone you are always the leader, which gives the stingiest item pool. This picks a better one instead. With
-    # other players in the lobby the game's own pools apply and this is ignored. The pause menu shows each pool's odds.
+    # 0: a custom pool of every item, with the odds from solo_item_weights (by default the average of the game's pools).
+    # 1 to 4: one of the game's own pools, from "in the lead" (1) up to furthest behind (4).
+    # 
+    # Playing alone you are always the leader, which gives the stingiest game pool, hence the custom one. With other
+    # players in the lobby the game's own pools apply and this is ignored. The pause menu shows the odds in use.
     #
     # You can define additional values between the minimum and maximum values.
-    # Minimum value is 1
+    # Minimum value is 0
     # Maximum value is 4
-    3: 50
+    0: 50
     random: 0
     random-low: 0 # random value weighted towards lower values
     random-high: 0 # random value weighted towards higher values
-    random-range-1-4: 0 # random value between 1 and 4
+    random-range-0-4: 0 # random value between 0 and 4
+
+  solo_item_weights:
+    # The odds of each item in the custom solo pool (solo_item_pool 0), as relative weights, for example
+    # ``{Coffee: 10, Railgun: 2}``. Items you leave out keep the average of the game's pools; a weight of 0 removes an item.
+    # Item boxes still only give items you have unlocked. Item names are the game's: Coffee, DuelingPistol, ElephantGun, Airhorn, SpringBoots, GolfCart, RocketLauncher, Landmine, Electromagnet, OrbitalLaser, RocketDriver, FreezeBomb, SmokeBomb, FlashCamera, Thunderstorm, Railgun, JumboBurger.
+    {}
+
+  box_lock_mode:
+    # Whether the item boxes on a hole can be picked up from the start.
+    # 
+    # off: boxes always work. per_hole: the boxes on a hole stay locked until you find that hole's "Item Boxes" item (you
+    # start with those of your starting holes). per_course: one item unlocks the boxes of a whole course.
+    'off': 0
+    per_hole: 50
+    per_course: 0
 
   ###############
   # Lobby Rules #
   ###############
   par_time:
-    # Turn on the game's "Par Time Per Hole" rule: each hole ends after 30 seconds per stroke of par.
+    # The game's "Par Time Per Hole" rule: each hole ends after 30 seconds per stroke of par.
     # 
-    # The in-game lobby setting is locked to this value while Archipelago is active.
-    'false': 0
-    'true': 50
+    # on: the rule is on and locked. off: the rule is off and locked, so there is no time pressure. free: the lobby decides.
+    'off': 0
+    'on': 50
+    free: 0
 
   #########
   # Traps #
@@ -557,7 +662,8 @@ Super Battle Golf:
   # Buffs #
   #########
   buff_percentage:
-    # Percent of filler items that are replaced by helpful buffs. Zero (the default) means no buffs.
+    # Percent of filler items that are replaced by helpful buffs. The rest of the filler is consumables (an item box item
+    # given straight away) and, if you ask for them, traps.
     #
     # You can define additional values between the minimum and maximum values.
     # Minimum value is 0

@@ -5,11 +5,9 @@ using System.Linq;
 namespace SbgArchipelago.Core
 {
     /// <summary>
-    /// Decides which holes the player may play. Pure logic with no game dependencies; the course of each hole comes
-    /// from the seed's slot data so it does not depend on the game's display language.
-    ///
-    /// What counts as "unlocked by items" depends on the unlock mode (a hole's own item, or its course's item), so the
-    /// caller supplies that as a function of the hole index and its course.
+    /// Decides which holes the player may play. the course of each hole comes from the seed's slot data so it does not
+    /// depend on the game's display language. What counts as "unlocked by items" depends on the unlock mode (a hole's
+    /// own item, or its course's item), so the caller supplies that as a function of the hole index and its course.
     /// </summary>
     internal static class HoleGate
     {
@@ -39,7 +37,6 @@ namespace SbgArchipelago.Core
         /// <summary>
         /// Whether the player may play a hole right now.
         /// </summary>
-        /// <param name="holeGlobalIndex">The hole's global index.</param>
         /// <param name="courseOfHole">Course names indexed by global index.</param>
         /// <param name="includedCourses">Courses that are part of the seed.</param>
         /// <param name="isUnlockedByItems">Given a hole index and its course, whether the received items unlock it.</param>

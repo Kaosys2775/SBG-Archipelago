@@ -1,6 +1,6 @@
 """Item names, IDs and classifications.
 
-IDs come from the position in ``_ORDERED_ITEM_NAMES``. Append only; never reorder.
+IDs come from the position in ``_ORDERED_ITEM_NAMES``. Do not reorder or insert; a changed order needs a new WORLD_VERSION.
 """
 
 from BaseClasses import Item, ItemClassification
@@ -12,7 +12,8 @@ from .constants import (
     BOX_ITEM_PREFIX,
     COURSE_ITEM_SUFFIX,
     DIVE_ITEM_NAME,
-    FILLER_ITEM_NAME,
+    BOX_LOCK_ITEM_PREFIX,
+    CONSUMABLE_ITEM_PREFIX,
     FREE_AIM_ITEM_NAME,
     GAME_NAME,
     HOLE_ITEM_PREFIX,
@@ -20,8 +21,11 @@ from .constants import (
     JUMP_ITEM_NAME,
     MAX_ANGLE,
     MIN_UNLOCKABLE_ANGLE,
+    OVERCHARGE_ITEM_NAME,
+    PLAYER_SPEED_ITEM_NAME,
     POWER_CAP_ITEM_NAME,
     VICTORY_ITEM_NAME,
+    WIND_ITEM_NAME,
 )
 from .locations import COURSE_NAMES, HOLES, HoleInfo
 
@@ -105,6 +109,21 @@ def box_item_name(item_type: str) -> str:
     return f"{BOX_ITEM_PREFIX}{item_type}"
 
 
+def consumable_item_name(item_type: str) -> str:
+    """Name of the filler item that gives one of an item box type straight away."""
+    return f"{CONSUMABLE_ITEM_PREFIX}{item_type}"
+
+
+def box_lock_hole_item_name(hole: HoleInfo) -> str:
+    """Name of the item that lets the player pick up item boxes on one hole (box_lock_mode per_hole)."""
+    return f"{BOX_LOCK_ITEM_PREFIX}{hole.course} {hole.course_hole_number} - {hole.name}"
+
+
+def box_lock_course_item_name(course: str) -> str:
+    """Name of the item that lets the player pick up item boxes on every hole of a course (box_lock_mode per_course)."""
+    return f"{BOX_LOCK_ITEM_PREFIX}{course}"
+
+
 def hole_item_name(hole: HoleInfo) -> str:
     """Name of the item that unlocks one hole (used when unlock_mode is individual_holes)."""
     return f"{HOLE_ITEM_PREFIX}{hole.course} {hole.course_hole_number} - {hole.name}"
@@ -118,7 +137,7 @@ _ORDERED_ITEM_NAMES: tuple[str, ...] = (
     POWER_CAP_ITEM_NAME,
     *(course_item_name(course) for course in COURSE_NAMES),
     *(box_item_name(item_type) for item_type in ITEM_BOX_TYPES),
-    FILLER_ITEM_NAME,
+    OVERCHARGE_ITEM_NAME,
     *_ORIGINAL_TRAP_WEIGHT_OPTIONS,
     # Appended after everything else so the IDs of earlier items never change.
     *(hole_item_name(hole) for hole in HOLES),
@@ -127,6 +146,12 @@ _ORDERED_ITEM_NAMES: tuple[str, ...] = (
     JUMP_ITEM_NAME,
     *_NEWEST_TRAP_WEIGHT_OPTIONS,
     *BUFF_WEIGHT_OPTIONS,
+    PLAYER_SPEED_ITEM_NAME,
+    WIND_ITEM_NAME,
+    # Appended in 0.11, so the IDs of everything before them stay put.
+    *(consumable_item_name(item_type) for item_type in ITEM_BOX_TYPES),
+    *(box_lock_hole_item_name(hole) for hole in HOLES),
+    *(box_lock_course_item_name(course) for course in COURSE_NAMES),
 )
 
 # The victory event is created by the world directly and has no ID.
@@ -139,7 +164,15 @@ _PROGRESSION_NAMES = {
     *(course_item_name(course) for course in COURSE_NAMES),
     *(hole_item_name(hole) for hole in HOLES),
 }
-_USEFUL_NAMES = {box_item_name(item_type) for item_type in ITEM_BOX_TYPES} | {DIVE_ITEM_NAME, JUMP_ITEM_NAME}
+_USEFUL_NAMES = {box_item_name(item_type) for item_type in ITEM_BOX_TYPES} | {
+    DIVE_ITEM_NAME,
+    JUMP_ITEM_NAME,
+    PLAYER_SPEED_ITEM_NAME,
+    WIND_ITEM_NAME,
+    OVERCHARGE_ITEM_NAME,
+} | {box_lock_hole_item_name(hole) for hole in HOLES} | {
+    box_lock_course_item_name(course) for course in COURSE_NAMES
+}
 
 
 def classify_item(name: str) -> ItemClassification:

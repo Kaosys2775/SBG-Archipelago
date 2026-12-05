@@ -24,13 +24,10 @@ namespace SbgArchipelago.Traps
         private static float flippedMeterUntil;
         private static float powerSurgeUntil;
 
-        /// <summary>True while the Walking Only trap is in effect.</summary>
         internal static bool IsWalkingOnly => Time.unscaledTime < walkingOnlyUntil;
 
-        /// <summary>True while the Angle Lock trap is in effect.</summary>
         internal static bool IsAngleLocked => Time.unscaledTime < angleLockUntil;
 
-        /// <summary>The angle the Angle Lock trap holds the aim at.</summary>
         internal static float LockedAngle => lockedAngle;
 
         /// <summary>True while movement keys and the jump and walk keys are swapped.</summary>
@@ -39,10 +36,8 @@ namespace SbgArchipelago.Traps
         /// <summary>True while the mouse moves the camera and aim the opposite way.</summary>
         internal static bool IsInvertedMouse => Time.unscaledTime < invertedMouseUntil;
 
-        /// <summary>True while the swing power bar is shown upside down.</summary>
         internal static bool IsFlippedMeter => Time.unscaledTime < flippedMeterUntil;
 
-        /// <summary>True while the Power Surge buff doubles the player's shots.</summary>
         internal static bool IsPowerSurge => Time.unscaledTime < powerSurgeUntil;
 
         internal static void StartWalkingOnly(float seconds) => walkingOnlyUntil = Time.unscaledTime + seconds;
@@ -58,10 +53,8 @@ namespace SbgArchipelago.Traps
         /// <summary>
         /// Locks the aim to one angle the player could normally use.
         /// </summary>
-        /// <param name="seconds">How long it lasts.</param>
         /// <param name="usableAngles">Angles the player has unlocked; with none, putting (0) is used.</param>
         /// <param name="hasFreeAim">True when every angle is unlocked, so any 5 degree step may be chosen.</param>
-        /// <returns>The angle chosen.</returns>
         internal static float StartAngleLock(float seconds, IReadOnlyList<int> usableAngles, bool hasFreeAim)
         {
             lockedAngle = hasFreeAim

@@ -13,8 +13,7 @@ namespace SbgArchipelago.Core
     }
 
     /// <summary>
-    /// Decides whether a finished hole is good enough to send its check. Pure logic with no game dependencies,
-    /// so it can be unit tested.
+    /// Decides whether a finished hole is good enough to send its check. so it can be unit tested.
     /// </summary>
     internal static class ScoreRule
     {
@@ -24,9 +23,7 @@ namespace SbgArchipelago.Core
         /// <summary>
         /// Whether the finished hole satisfies the requirement.
         /// </summary>
-        /// <param name="needed">The score the player must reach.</param>
         /// <param name="strokes">Strokes taken, including penalty strokes.</param>
-        /// <param name="par">The hole's par.</param>
         /// <returns>True when the check should be sent.</returns>
         internal static bool IsMet(ScoreNeeded needed, int strokes, int par)
         {
@@ -44,7 +41,6 @@ namespace SbgArchipelago.Core
         /// </summary>
         /// <param name="tier">Strokes under par the tier needs: 0 for par, 1 birdie, 2 eagle, 3 albatross, 4 condor.</param>
         /// <param name="strokes">Strokes taken, including penalty strokes.</param>
-        /// <param name="par">The hole's par.</param>
         /// <returns>True at that many strokes under par or better. A hole in one reaches every tier.</returns>
         internal static bool MeetsTier(int tier, int strokes, int par)
         {

@@ -15,7 +15,6 @@ namespace SbgArchipelago.Ap
         /// <summary>
         /// Handles a line the player typed.
         /// </summary>
-        /// <param name="message">The line.</param>
         /// <returns>True when it was an Archipelago command and has been dealt with, so it must not be sent as chat.</returns>
         internal static bool TryHandle(string message)
         {
@@ -43,8 +42,16 @@ namespace SbgArchipelago.Ap
         private static string ResolveHint(string arguments)
         {
             SlotSettings settings = Plugin.Client.Settings;
-            var context = new HintContext(settings.HoleAccessItems, settings.IncludedCourses.ToList(), settings.UnlockMode == UnlockMode.WholeCourses);
+            var context = new HintContext(
+                settings.HoleAccessItems, settings.IncludedCourses.ToList(), settings.UnlockMode == UnlockMode.WholeCourses, settings.HoleBoxItems);
             HintResolution resolution = HintResolver.Resolve(arguments, context);
+            if (resolution.IsResolved && Plugin.Client.HasReceivedItem(resolution.ItemName))
+            {
+                // The server has nothing to say about an item you already hold (a starting hole, for one), so say so here.
+                ChatReplies.Show($"You already have {Friendly(resolution.ItemName)}, so there is nothing to hint.", false);
+                return null;
+            }
+
             if (resolution.IsResolved)
             {
                 return "!hint " + resolution.ItemName;

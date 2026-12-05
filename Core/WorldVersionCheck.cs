@@ -10,7 +10,7 @@ namespace SbgArchipelago.Core
         // While the world is 0.x, any change to the minor version may change slot data or item names, so the mod
         // only accepts the exact major.minor it was built for. Patch versions are compatible.
         internal const int SUPPORTED_MAJOR = 0;
-        internal const int SUPPORTED_MINOR = 9;
+        internal const int SUPPORTED_MINOR = 11;
 
         /// <summary>
         /// Compares the seed's apworld version with the supported one.

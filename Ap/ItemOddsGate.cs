@@ -53,7 +53,8 @@ namespace SbgArchipelago.Ap
         /// </summary>
         internal static void ApplyToPauseMenu(PauseMenu menu)
         {
-            bool adjust = ItemBoxGate.IsRestricted && !ItemBoxGate.AreAllUnlocked;
+            // The mobility boxes use this mod's own pool while a seed is live, so the tiles are always rewritten then.
+            bool adjust = UnlockGate.IsActive;
             CreatedByGate.RemoveWhere(group => group == null);
             MatchSetupRules rules = SingletonNetworkBehaviour<MatchSetupRules>.Instance;
             Dictionary<int, IReadOnlyList<float>> effective = adjust ? EffectiveWeightsPerPool(rules) : null;
@@ -76,6 +77,8 @@ namespace SbgArchipelago.Ap
 
         // The mobility boxes have their own pool and no fallback; the others fall back on each other.
         private const int MOBILITY_POOL = 5;
+        // A key for the custom solo pool in the table of effective weights; the game's pools are 0 to 5.
+        private const int SOLO_POOL = -1;
         private static readonly int[] OrdinaryPools = { 0, 1, 2, 3, 4 };
 
         // An item together with its position in the pause menu's list.
@@ -102,8 +105,14 @@ namespace SbgArchipelago.Ap
             var result = new Dictionary<int, IReadOnlyList<float>>();
             foreach (int pool in PoolIndices)
             {
-                List<float> own = types.Select(type => rules.GetWeight(pool, type)).ToList();
+                List<float> own = types.Select(type => pool == MOBILITY_POOL ? CustomItemPools.MobilityWeight(type) : rules.GetWeight(pool, type)).ToList();
                 result[pool] = ItemBoxOdds.EffectiveWeights(own, allowed, pool == MOBILITY_POOL ? null : ordinarySums);
+            }
+
+            if (Plugin.Client.Settings.SoloItemPool == 0)
+            {
+                IReadOnlyList<float> solo = CustomItemPools.SoloWeights(rules.itemSpawnerSettings);
+                result[SOLO_POOL] = ItemBoxOdds.EffectiveWeights(solo, allowed, ordinarySums);
             }
 
             return result;
@@ -126,7 +135,12 @@ namespace SbgArchipelago.Ap
                 text += $"<color={color}>{percent:0}% {menu.itemPoolLocStrings[pool]}</color>\n";
             }
 
-            if (PlayState.IsHoleUnderWay && PlayState.IsOnlyPlayerInMatch && Plugin.Client.Settings.SoloItemPool > 1)
+            if (PlayState.IsHoleUnderWay && PlayState.IsOnlyPlayerInMatch && effective.ContainsKey(SOLO_POOL))
+            {
+                float soloPercent = ItemBoxOdds.PercentOf(effective[SOLO_POOL], tileItem.Index);
+                text += $"<color={(soloPercent <= 0f ? LOCKED_COLOR : SAME_COLOR)}>{soloPercent:0}% playing alone (custom odds)</color>\n";
+            }
+            else if (PlayState.IsHoleUnderWay && PlayState.IsOnlyPlayerInMatch && Plugin.Client.Settings.SoloItemPool > 1)
             {
                 // Alone, the player is always "in the lead"; the seed has item boxes use a better pool instead.
                 int pool = Mathf.Clamp(Plugin.Client.Settings.SoloItemPool, 1, PoolIndices.Length - 2);

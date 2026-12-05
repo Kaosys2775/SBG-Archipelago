@@ -22,11 +22,12 @@ namespace SbgArchipelago
     {
         public const string GUID = "com.sbg.archipelago";
         public const string NAME = "SBG-Archipelago";
-        public const string VERSION = "0.9.0";
+        public const string VERSION = "0.11.0";
 
         private const string SECTION_CONNECTION = "Connection";
         private const string SECTION_GENERAL = "General";
         private const string DEFAULT_SERVER = "localhost:38281";
+        private const string DEFAULT_TRACKER_HOTKEY = "F8";
         // Items from the start inventory are sent by the server rather than a player.
         private const string SERVER_SENDER_NAME = "Server";
         private const int MAX_FEED_LINES_PER_BATCH = 4;
@@ -40,6 +41,7 @@ namespace SbgArchipelago
         internal static ConfigEntry<string> SlotName;
         internal static ConfigEntry<string> Password;
         internal static ConfigEntry<bool> EnforceUnlocks;
+        internal static ConfigEntry<string> TrackerHotkey;
 
         private void Awake()
         {
@@ -60,12 +62,21 @@ namespace SbgArchipelago
                 + "while the mod is installed. The console command 'apEnforce on|off' overrides this for the current "
                 + "session only and never changes this file.");
 
+            TrackerHotkey = Config.Bind(SECTION_GENERAL, "TrackerHotkey", DEFAULT_TRACKER_HOTKEY,
+                "The key that opens the Archipelago tracker (the Archipelago button of the Achievements menu). "
+                + "Use a Unity Input System key name such as F8, Tab or Backquote.");
+
             gameObject.AddComponent<ApOverlay>();
+            gameObject.AddComponent<ApTrackerHotkey>();
             // Unlock changes arrive on a network thread, but the menu may only be touched from the main one.
             Client.UnlocksChanged += () => MainThread.Post(MatchSetupGate.RefreshAll);
+            Client.UnlocksChanged += () => MainThread.Post(ApTrackerTab.RefreshAll);
+            Client.HintsChanged += () => MainThread.Post(ApTrackerTab.RefreshAll);
             Client.NewItemReceived += OnNewItemReceived;
             Client.NewItemsReceived += items => MainThread.Post(() => ShowReceivedItems(items));
-            Client.ItemSentToOtherPlayer += (item, receiver) => MainThread.Post(() => ApOverlay.Show(FeedText.ForSent(item, receiver), FeedTone.Sent));
+            Client.CheckSent += (location, item, receiver, isForSelf) => MainThread.Post(ApTrackerTab.RefreshAll);
+            Client.CheckSent += (location, item, receiver, isForSelf) => MainThread.Post(
+                () => ApOverlay.Show(FeedText.ForCheck(location, item, receiver, isForSelf), isForSelf ? FeedTone.Info : FeedTone.Sent));
             Client.DeathLinkReceived += (source, cause) => MainThread.Post(() => DeathLinkHandler.OnReceived(source, cause));
             Client.ServerReply += (text, isHint) => MainThread.Post(() => ChatReplies.Show(text, isHint));
 
@@ -85,7 +96,7 @@ namespace SbgArchipelago
             foreach (ReceivedItem item in items)
             {
                 bool isFromSelf = item.From == Client.OwnSlotName || item.From == SERVER_SENDER_NAME;
-                string text = FeedText.ForReceived(item.Kind, item.Name, item.From, isFromSelf, powerCap);
+                string text = FeedText.ForReceived(item.Kind, item.Name, item.From, isFromSelf, LevelAfter(item.Kind, settings, powerCap));
                 if (text != null)
                 {
                     lines.Add(new KeyValuePair<string, FeedTone>(text, FeedText.ToneFor(item.Kind)));
@@ -104,12 +115,33 @@ namespace SbgArchipelago
             }
         }
 
+        // The number a progressive item's message shows: the cap, top speed or wind steps reached so far.
+        private static int LevelAfter(ItemKind kind, SlotSettings settings, int powerCap)
+        {
+            if (settings == null)
+            {
+                return 0;
+            }
+
+            switch (kind)
+            {
+                case ItemKind.PowerCap:
+                    return powerCap;
+                case ItemKind.PlayerSpeed:
+                    return RuleLimits.SpeedCapPercent(Client.Unlocks.PlayerSpeedSteps, settings.PlayerSpeedIncrement, settings.MaxPlayerSpeed);
+                case ItemKind.Wind:
+                    return Client.Unlocks.WindSteps;
+                default:
+                    return 0;
+            }
+        }
+
         // Runs on a network thread, so anything that touches the game is handed to the main thread.
         private static void OnNewItemReceived(string itemName, ItemKind kind, string sender)
         {
             if (kind == ItemKind.Filler)
             {
-                MainThread.Post(FillerGrants.Enqueue);
+                MainThread.Post(() => FillerGrants.Enqueue(itemName));
             }
             else if ((kind == ItemKind.Trap || kind == ItemKind.Buff) && TrapKinds.TryFromItemName(itemName, out TrapKind effect))
             {

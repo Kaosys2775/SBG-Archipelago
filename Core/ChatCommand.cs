@@ -3,8 +3,7 @@ using System;
 namespace SbgArchipelago.Core
 {
     /// <summary>
-    /// Tells Archipelago commands typed in the game's chat (such as "!hint power") from ordinary chat. Pure logic with no
-    /// game dependencies.
+    /// Tells Archipelago commands typed in the game's chat (such as "!hint power") from ordinary chat.
     /// </summary>
     internal static class ChatCommand
     {
@@ -21,7 +20,6 @@ namespace SbgArchipelago.Core
         /// <summary>
         /// Splits a chat message into a command and its arguments.
         /// </summary>
-        /// <param name="message">What the player typed.</param>
         /// <param name="command">The command without the "!", in lower case.</param>
         /// <param name="arguments">Everything after the command, trimmed.</param>
         /// <returns>True when the message is a command, that is, starts with "!" followed by a word.</returns>

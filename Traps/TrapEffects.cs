@@ -23,10 +23,6 @@ namespace SbgArchipelago.Traps
         /// </summary>
         internal static bool ButterfingersArmed;
 
-        /// <summary>
-        /// Applies one trap.
-        /// </summary>
-        /// <returns>True when it took effect.</returns>
         internal static bool Apply(TrapKind kind, PlayerGolfer golfer)
         {
             switch (kind)

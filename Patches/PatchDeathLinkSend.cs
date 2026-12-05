@@ -7,8 +7,9 @@ using SbgArchipelago.Ap;
 namespace SbgArchipelago.Patches
 {
     /// <summary>
-    /// The player being eliminated from a hole is their "death" for DeathLink. A timeout is not counted: running out
-    /// of time is not dying, and it would make an idle player a hazard to everyone else.
+    /// A golfer being eliminated from a hole is a "death" for DeathLink, whoever in the host's lobby it is, so a teammate's
+    /// death reaches the rest of the slot too. A timeout is not counted: running out of time is not dying, and it would make
+    /// an idle player a hazard to everyone else.
     /// </summary>
     [HarmonyPatch(typeof(CourseManager), nameof(CourseManager.InformPlayerEliminated))]
     internal static class PatchDeathLinkSend
@@ -16,12 +17,18 @@ namespace SbgArchipelago.Patches
         // Parameter names must match the game's method so Harmony can bind them.
         private static void Postfix(PlayerGolfer eliminatedPlayer, EliminationReason reason)
         {
-            if (!NetworkServer.active || eliminatedPlayer == null || !eliminatedPlayer.isLocalPlayer || reason == EliminationReason.TimedOut)
+            if (!NetworkServer.active || eliminatedPlayer == null || reason == EliminationReason.TimedOut)
             {
                 return;
             }
 
-            DeathLinkHandler.OnLocalPlayerEliminated(DescribeReason(reason));
+            PlayerInfo player = eliminatedPlayer.PlayerInfo;
+            if (player.AsSpectator.IsSpectating)
+            {
+                return;
+            }
+
+            DeathLinkHandler.OnPlayerEliminated(player.PlayerId.PlayerNameNoRichText, DescribeReason(reason));
         }
 
         private static string DescribeReason(EliminationReason reason)

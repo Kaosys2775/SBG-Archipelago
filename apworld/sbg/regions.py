@@ -69,7 +69,7 @@ def _create_course_region(world: "SbgWorld", menu: Region, course: str) -> None:
     world.multiworld.regions.append(region)
 
     # With individual hole unlocks each hole carries its own rule, so the course itself is free to enter.
-    entrance_rule = None if world.unlocks_individual_holes else _has_item_rule(course_item_name(course), world.player)
+    entrance_rule = _has_item_rule(course_item_name(course), world.player) if world.unlocks_whole_courses else None
     menu.connect(region, f"Menu to {course}", entrance_rule)
 
 

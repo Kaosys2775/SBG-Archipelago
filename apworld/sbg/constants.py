@@ -1,18 +1,14 @@
 """Names and numeric constants shared across the Super Battle Golf apworld.
 
 Item and location IDs are derived from fixed orderings in this module and in
-``items.py``. Never reorder or insert into those orderings: append only, or
-existing seeds and trackers break.
+``items.py``. Do not reorder or insert into them without a new WORLD_VERSION,
+or existing seeds and trackers break.
 """
 
 GAME_NAME = "Super Battle Golf"
-# Keep in step with archipelago.json and the mod's WorldVersionCheck. Bumped to 0.2 when per-hole access items and
-# the unlock_mode option were added, to 0.3 when bonus score locations were added, and to 0.4 when they became one
-# per score tier, to 0.5 when speedrun and chip-in checks were added, to 0.6 when the goal got a score requirement and
-# condor was limited to par 6 and above, to 0.7 when the Dive unlock, three more traps, par time and the solo item pool
-# were added, to 0.8 when the Jump unlock, control traps, buffs and two more goals were added, and to 0.9 when several
-# goals could be chosen at once.
-WORLD_VERSION = "0.9.0"
+# Keep in step with archipelago.json and the mod's WorldVersionCheck. Bump it when items, locations or slot data change
+# in a way an older mod can't read; CHANGELOG.md records what each version added.
+WORLD_VERSION = "0.11.0"
 
 # Item IDs count up from BASE_ID, location IDs likewise; the two spaces are independent.
 BASE_ID = 0x5B6000
@@ -34,10 +30,8 @@ BONUS_ALBATROSS = 4
 BONUS_CONDOR = 5
 BONUS_TIER_NAMES = ("Par", "Birdie", "Eagle", "Albatross", "Condor")
 MAX_BONUS_TIERS = len(BONUS_TIER_NAMES)
-# A condor is 4 under par, which on a par 5 is a hole in one: not a fair check, so it only exists on par 6 and above.
-CONDOR_MIN_PAR = 6
-# The tiers every hole can have; condor is on top of these where the par allows it.
-TIERS_WITHOUT_CONDOR = MAX_BONUS_TIERS - 1
+# Tier N is N strokes under par. A tier that needs a hole in one is not a fair check (many holes cannot be holed in one), so a
+# hole has tiers only up to par minus one: a par 3 has par and birdie, a par 6 has up to condor.
 # Tier N's location IDs start at BONUS_TIER_ID_BASE + N * BONUS_TIER_ID_STEP, plus the hole's global index.
 BONUS_TIER_ID_BASE = BASE_ID + 1000
 BONUS_TIER_ID_STEP = 1000
@@ -67,9 +61,25 @@ JUMP_ITEM_NAME = "Jump"
 JUMP_FROM_START = 0
 JUMP_AS_ITEM = 1
 POWER_CAP_ITEM_NAME = "Progressive Power Cap"
+PLAYER_SPEED_ITEM_NAME = "Progressive Player Speed"
+WIND_ITEM_NAME = "Progressive Wind"
+BASE_PLAYER_SPEED_PERCENT = 100
 MAX_POWER_CAP_PERCENT = 100
 
-FILLER_ITEM_NAME = "Item Box Pickup"
+OVERCHARGE_ITEM_NAME = "Overcharge Control"
+# sidespin_mode option values: the game's Overcharge Sidespin rule (random side spin when a swing is overcharged).
+SIDESPIN_ITEM = 0
+SIDESPIN_LOCKED = 1
+SIDESPIN_FREE = 2
+
+# Item box locks: with box_lock_mode set, the boxes on a hole (or course) cannot be picked up until its item is found.
+BOX_LOCK_ITEM_PREFIX = "Item Boxes: "
+BOX_LOCK_OFF = 0
+BOX_LOCK_PER_HOLE = 1
+BOX_LOCK_PER_COURSE = 2
+
+# The filler: one named consumable per item box type, which gives exactly that item when a hole is under way.
+CONSUMABLE_ITEM_PREFIX = "Consumable: "
 
 # score_needed option values map onto the game's StrokesUnderParType.
 SCORE_ANY = 0

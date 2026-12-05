@@ -1,6 +1,7 @@
 using HarmonyLib;
 
 using SbgArchipelago.Ap;
+using SbgArchipelago.Core;
 
 namespace SbgArchipelago.Patches
 {
@@ -32,17 +33,70 @@ namespace SbgArchipelago.Patches
                 return;
             }
 
-            if (rule == MatchSetupRules.Rule.SwingPower)
+            SlotSettings settings = Plugin.Client.Settings;
+            switch (rule)
             {
-                __result = UnlockGate.PowerCapFraction;
+                case MatchSetupRules.Rule.SwingPower:
+                    __result = UnlockGate.SwingPowerFor(__result);
+                    break;
+                case MatchSetupRules.Rule.Wind:
+                    __result = WindFor(settings, __result);
+                    break;
+                case MatchSetupRules.Rule.MaxTimeBasedOnPar:
+                    __result = ParTimeFor(settings, __result);
+                    break;
+                case MatchSetupRules.Rule.PlayerSpeed:
+                    __result = PlayerSpeedFor(settings, __result);
+                    break;
+                case MatchSetupRules.Rule.OverchargeSidespin:
+                    __result = SidespinFor(settings, __result);
+                    break;
             }
-            else if (rule == MatchSetupRules.Rule.Wind)
+        }
+
+        // Sidespin is a random penalty on an overcharged swing. It stays on until the seed's Overcharge Control item is
+        // found, and from then the lobby decides, so it can be turned off.
+        private static float SidespinFor(SlotSettings settings, float lobbyValue)
+        {
+            return UnlockGate.IsSidespinLocked ? 1f : lobbyValue;
+        }
+
+        private static float WindFor(SlotSettings settings, float lobbyValue)
+        {
+            switch (settings.WindMode)
             {
-                __result = LOW_WIND;
+                case RuleMode.Locked:
+                    return LOW_WIND;
+                case RuleMode.Progressive:
+                    return RuleLimits.ClampWind((int)lobbyValue, UnlockGate.WindSteps);
+                default:
+                    return lobbyValue;
             }
-            else if (rule == MatchSetupRules.Rule.MaxTimeBasedOnPar)
+        }
+
+        private static float ParTimeFor(SlotSettings settings, float lobbyValue)
+        {
+            switch (settings.ParTime)
             {
-                __result = Plugin.Client.Settings.ParTime ? 1f : 0f;
+                case ParTimeMode.On:
+                    return 1f;
+                case ParTimeMode.Off:
+                    return 0f;
+                default:
+                    return lobbyValue;
+            }
+        }
+
+        private static float PlayerSpeedFor(SlotSettings settings, float lobbyValue)
+        {
+            switch (settings.PlayerSpeedMode)
+            {
+                case RuleMode.Locked:
+                    return RuleLimits.BASE_SPEED_PERCENT / 100f;
+                case RuleMode.Progressive:
+                    return RuleLimits.ClampSpeed(lobbyValue, UnlockGate.PlayerSpeedCapPercent);
+                default:
+                    return lobbyValue;
             }
         }
     }
@@ -57,7 +111,7 @@ namespace SbgArchipelago.Patches
     {
         private static void Prefix(ref float labelNormalizedPower)
         {
-            if (UnlockGate.IsActive)
+            if (UnlockGate.IsPowerCapApplied)
             {
                 labelNormalizedPower *= UnlockGate.PowerCapFraction;
             }

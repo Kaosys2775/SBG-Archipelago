@@ -3,8 +3,7 @@ using System;
 namespace SbgArchipelago.Core
 {
     /// <summary>
-    /// Converts the power cap percentage into the multiplier applied to swing speed. Pure logic with no game
-    /// dependencies.
+    /// Converts the power cap percentage into the multiplier applied to swing speed.
     /// </summary>
     internal static class PowerScale
     {

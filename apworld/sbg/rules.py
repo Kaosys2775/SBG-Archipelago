@@ -63,15 +63,7 @@ def power_steps_required(min_power_cap: int, starting_cap: int, cap_increment: i
 
 
 def usable_angles(requirement_angles: tuple[int, ...], unlockable_angles: set[int]) -> tuple[int, ...]:
-    """Keep only the required angles that can actually be unlocked in this seed.
-
-    Args:
-        requirement_angles: Angles from the hole's requirement.
-        unlockable_angles: Angles that exist as items or are available from the start.
-
-    Returns:
-        The requirement angles that can be satisfied.
-    """
+    """Keep only the required angles that exist as items or are available from the start."""
     return tuple(angle for angle in requirement_angles if angle in unlockable_angles)
 
 

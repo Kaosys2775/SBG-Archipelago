@@ -12,7 +12,7 @@ from pathlib import Path
 
 WORLD_FOLDER_NAME = "sbg"
 OUTPUT_NAME = "sbg.apworld"
-SKIPPED_FOLDER_NAMES = {"__pycache__"}
+SKIPPED_FOLDER_NAMES = {"__pycache__", "test"}
 DEFAULT_CUSTOM_WORLDS = Path("C:/ProgramData/Archipelago/custom_worlds")
 
 MANIFEST_NAME = "archipelago.json"
@@ -36,7 +36,7 @@ def pack(source_root: Path, output_folder: Path) -> Path:
     archive_path = output_folder / OUTPUT_NAME
     with zipfile.ZipFile(archive_path, "w", zipfile.ZIP_DEFLATED) as archive:
         for path in sorted(world_folder.rglob("*")):
-            if path.is_dir() or SKIPPED_FOLDER_NAMES.intersection(path.parts):
+            if path.is_dir() or SKIPPED_FOLDER_NAMES.intersection(path.relative_to(world_folder).parts):
                 continue
             archive_name = path.relative_to(source_root).as_posix()
             if path.name == MANIFEST_NAME and path.parent == world_folder:

@@ -19,24 +19,10 @@ namespace SbgArchipelago.Core
         Dive,
         Jump,
         Buff,
-    }
-
-    /// <summary>
-    /// The jump_unlock YAML option. Values match the apworld's option values.
-    /// </summary>
-    internal enum JumpMode
-    {
-        FromStart = 0,
-        AsItem = 1,
-    }
-
-    /// <summary>
-    /// The dive_unlock YAML option. Values match the apworld's option values.
-    /// </summary>
-    internal enum DiveMode
-    {
-        FromStart = 0,
-        AsItem = 1,
+        PlayerSpeed,
+        Wind,
+        Overcharge,
+        BoxLock,
     }
 
     /// <summary>
@@ -48,11 +34,16 @@ namespace SbgArchipelago.Core
         internal const string POWER_CAP = "Progressive Power Cap";
         internal const string DIVE = "Dive";
         internal const string JUMP = "Jump";
+        internal const string PLAYER_SPEED = "Progressive Player Speed";
+        internal const string WIND = "Progressive Wind";
+        internal const string OVERCHARGE = "Overcharge Control";
 
         // The helpful one-off effects; the apworld hands them out in place of some filler.
         private static readonly string[] BuffNames = { "Mulligan", "Speed Boost", "Magnet Shield", "Power Surge", "Giant Burger" };
         internal const string FILLER = "Item Box Pickup";
 
+        private const string BOX_LOCK_PREFIX = "Item Boxes: ";
+        private const string CONSUMABLE_PREFIX = "Consumable: ";
         private const string ANGLE_PREFIX = "Angle ";
         private const string BOX_PREFIX = "Item Box: ";
         private const string HOLE_PREFIX = "Hole Access: ";
@@ -62,7 +53,6 @@ namespace SbgArchipelago.Core
         /// <summary>
         /// Works out what kind of item a name is.
         /// </summary>
-        /// <param name="itemName">The item name from the server.</param>
         /// <returns>The kind, or Unknown for a name this mod does not recognise.</returns>
         internal static ItemKind Classify(string itemName)
         {
@@ -89,6 +79,31 @@ namespace SbgArchipelago.Core
             if (itemName == JUMP)
             {
                 return ItemKind.Jump;
+            }
+
+            if (itemName == PLAYER_SPEED)
+            {
+                return ItemKind.PlayerSpeed;
+            }
+
+            if (itemName == WIND)
+            {
+                return ItemKind.Wind;
+            }
+
+            if (itemName == OVERCHARGE)
+            {
+                return ItemKind.Overcharge;
+            }
+
+            if (itemName.StartsWith(CONSUMABLE_PREFIX))
+            {
+                return ItemKind.Filler;
+            }
+
+            if (itemName.StartsWith(BOX_LOCK_PREFIX))
+            {
+                return ItemKind.BoxLock;
             }
 
             if (System.Array.IndexOf(BuffNames, itemName) >= 0)
@@ -150,6 +165,22 @@ namespace SbgArchipelago.Core
         internal static string HoleFromAccessItem(string itemName)
         {
             return itemName.Substring(HOLE_PREFIX.Length);
+        }
+
+        /// <summary>
+        /// The item type a consumable gives, such as "Coffee" from "Consumable: Coffee"; null for any other item.
+        /// </summary>
+        internal static string ConsumableType(string itemName)
+        {
+            return itemName != null && itemName.StartsWith(CONSUMABLE_PREFIX) ? itemName.Substring(CONSUMABLE_PREFIX.Length) : null;
+        }
+
+        /// <summary>
+        /// What an "Item Boxes: ..." lock item unlocks, such as "Coast 3 - Cove" or "Coast".
+        /// </summary>
+        internal static string BoxLockTarget(string itemName)
+        {
+            return itemName.Substring(BOX_LOCK_PREFIX.Length);
         }
 
         /// <summary>

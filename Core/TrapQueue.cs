@@ -2,9 +2,6 @@ using System.Collections.Generic;
 
 namespace SbgArchipelago.Core
 {
-    /// <summary>
-    /// One trap waiting to fire.
-    /// </summary>
     internal struct PendingTrap
     {
         internal TrapKind Kind;
@@ -13,9 +10,8 @@ namespace SbgArchipelago.Core
     }
 
     /// <summary>
-    /// Holds received traps until they can fire: one at a time, spaced out, in the order they arrived, and only
-    /// while the game is in a state where a trap makes sense. Pure logic with no game dependencies; use from one
-    /// thread only.
+    /// Holds received traps until they can fire: one at a time, spaced out, in the order they arrived, and only while
+    /// the game is in a state where a trap makes sense. use from one thread only.
     /// </summary>
     internal sealed class TrapQueue
     {
@@ -34,9 +30,6 @@ namespace SbgArchipelago.Core
 
         internal int Count => pending.Count;
 
-        /// <summary>
-        /// Adds a trap to the back of the queue.
-        /// </summary>
         internal void Enqueue(TrapKind kind, string sender)
         {
             pending.Add(new PendingTrap { Kind = kind, Sender = sender });
@@ -45,10 +38,7 @@ namespace SbgArchipelago.Core
         /// <summary>
         /// Takes the next trap if one is waiting, the game is ready, and enough time has passed since the last one.
         /// </summary>
-        /// <param name="now">The current time in seconds.</param>
         /// <param name="canFireNow">Whether the game is in a state where a trap may fire.</param>
-        /// <param name="trap">The trap to fire.</param>
-        /// <returns>True when a trap was taken.</returns>
         internal bool TryTakeNext(float now, bool canFireNow, out PendingTrap trap)
         {
             trap = default;

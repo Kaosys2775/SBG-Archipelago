@@ -12,16 +12,15 @@
   <ItemGroup>
     <Compile Include="../../Ap/ApClient.cs" />
     <Compile Include="../../Ap/ApSave.cs" />
+    <Compile Include="../../Ap/GoalProgress.cs" />
+    <Compile Include="../../Ap/HintEntry.cs" />
     <Compile Include="../../Ap/SlotSettings.cs" />
-    <Compile Include="../../Core/BonusChecks.cs" />
-    <Compile Include="../../Core/GoalProgressText.cs" />
-    <Compile Include="../../Core/LateJoinPolicy.cs" />
+    <Compile Include="../../Core/ApworldOptions.cs" />
+        <Compile Include="../../Core/GoalProgressText.cs" />
     <Compile Include="../../Core/GoalRule.cs" />
     <Compile Include="../../Core/HoleReport.cs" />
-    <Compile Include="../../Core/ItemBoxMode.cs" />
     <Compile Include="../../Core/ItemNames.cs" />
     <Compile Include="../../Core/ScoreRule.cs" />
-    <Compile Include="../../Core/UnlockMode.cs" />
     <Compile Include="../../Core/UnlockState.cs" />
     <Compile Include="../../Core/WorldVersionCheck.cs" />
   </ItemGroup>

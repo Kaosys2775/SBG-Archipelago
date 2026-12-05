@@ -7,29 +7,25 @@ namespace SbgArchipelago.Core
     /// </summary>
     internal enum GoalType
     {
-        /// <summary>Every hole in the seed.</summary>
         AllHoles = 0,
 
-        /// <summary>A set number of holes.</summary>
         HoleCount = 1,
 
         /// <summary>A total number of strokes under par across the best holes.</summary>
         UnderParTotal = 2,
 
-        /// <summary>Every check on a set number of holes.</summary>
         AllChecks = 3,
     }
 
     /// <summary>
-    /// Works out how many holes the goal needs and whether it is met. A hole counts towards the goal when it is finished
-    /// at least as well as the goal score asks (see <see cref="ScoreRule.IsMet"/>). Pure logic with no game dependencies.
+    /// Works out how many holes the goal needs and whether it is met. A hole counts towards the goal when it is
+    /// finished at least as well as the goal score asks (see <see cref="ScoreRule.IsMet"/>).
     /// </summary>
     internal static class GoalRule
     {
         /// <summary>
         /// How many qualifying holes the goal needs.
         /// </summary>
-        /// <param name="goal">The goal type.</param>
         /// <param name="goalHoleCount">The hole_count goal's number of holes.</param>
         /// <param name="holesInSeed">How many holes the seed has locations for.</param>
         /// <returns>The count needed, never more than the holes there are and never less than one.</returns>
@@ -63,9 +59,6 @@ namespace SbgArchipelago.Core
             return total;
         }
 
-        /// <summary>
-        /// Whether enough qualifying holes have been finished.
-        /// </summary>
         internal static bool IsMet(int qualifyingHoles, int requiredHoles)
         {
             return qualifyingHoles >= requiredHoles;

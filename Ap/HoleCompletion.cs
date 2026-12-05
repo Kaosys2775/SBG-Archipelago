@@ -20,7 +20,6 @@ namespace SbgArchipelago.Ap
             IsChipIn = isChipIn;
         }
 
-        /// <summary>True when the ball was holed in the driving range.</summary>
         internal bool IsDrivingRange { get; }
 
         /// <summary>The hole's global index; meaningless in the driving range.</summary>
@@ -29,13 +28,10 @@ namespace SbgArchipelago.Ap
         /// <summary>Strokes taken, including penalties.</summary>
         internal int Strokes { get; }
 
-        /// <summary>The hole's par.</summary>
         internal int Par { get; }
 
-        /// <summary>Whether the game counted it as a speedrun.</summary>
         internal bool IsSpeedrun { get; }
 
-        /// <summary>Whether the game counted it as a chip-in.</summary>
         internal bool IsChipIn { get; }
     }
 
@@ -45,11 +41,6 @@ namespace SbgArchipelago.Ap
     /// </summary>
     internal static class HoleCompletion
     {
-        /// <summary>
-        /// Decides what a finished hole earns and reports it.
-        /// </summary>
-        /// <param name="client">The Archipelago client.</param>
-        /// <param name="result">The finished hole.</param>
         internal static void Handle(ApClient client, HoleResult result)
         {
             SlotSettings settings = client.Settings;
@@ -105,6 +96,7 @@ namespace SbgArchipelago.Ap
             {
                 Plugin.Log.LogInfo($"[SBG-AP] Hole {holeGlobalIndex} finished in {strokes} (par {par}), "
                     + $"but this seed needs {settings.ScoreNeeded} or better. No check sent.");
+                ApOverlay.Show(FeedText.ForNoCheck(settings.ScoreNeeded), FeedTone.Info);
                 return;
             }
 

@@ -3,8 +3,15 @@
 
 local currentItemIndex = -1
 local powerSteps = 0
-local startingPowerCap = 20
-local powerCapIncrement = 10
+local startingPowerCap = 25
+local powerCapIncrement = 25
+local speedSteps = 0
+local windSteps = 0
+local speedIncrement = 50
+local maxSpeed = 300
+local speedMode = 0   -- 0 progressive, 1 locked, 2 free
+local windMode = 0
+local restrictPower = true
 local bonusTierLimit = 0
 local speedrunChecks = false
 local chipInChecks = false
@@ -28,9 +35,38 @@ local function updatePowerCap()
   if not object then
     return
   end
-  local cap = math.min(100, startingPowerCap + powerSteps * powerCapIncrement)
+  local cap = restrictPower and math.min(100, startingPowerCap + powerSteps * powerCapIncrement) or 100
   object.Active = true
-  object:SetOverlay(tostring(cap) .. "%")
+  object:SetOverlay(restrictPower and (tostring(cap) .. "%") or "FREE")
+end
+
+-- The highest player speed and wind setting allowed so far. Wind is always at least Low; each Progressive Wind item
+-- adds the next setting in this order.
+local WIND_STEP_NAMES = { "Off", "Mod", "High", "Esc" }
+
+local function updateSpeedAndWind()
+  local speed = findItem("player_speed")
+  if speed then
+    speed.Active = true
+    if speedMode == 2 then
+      speed:SetOverlay("FREE")
+    elseif speedMode == 1 then
+      speed:SetOverlay("100%")
+    else
+      speed:SetOverlay(tostring(math.min(maxSpeed, 100 + speedSteps * speedIncrement)) .. "%")
+    end
+  end
+  local wind = findItem("wind")
+  if wind then
+    wind.Active = true
+    if windMode == 2 then
+      wind:SetOverlay("FREE")
+    elseif windMode == 1 or windSteps == 0 then
+      wind:SetOverlay("Low")
+    else
+      wind:SetOverlay(WIND_STEP_NAMES[math.min(windSteps, #WIND_STEP_NAMES)])
+    end
+  end
 end
 
 -- How many checks a hole has in this seed: the base check plus every bonus tier the hole can have.
@@ -40,8 +76,8 @@ local function totalChecks(holeIndex)
   if not par then
     return 1 + styleChecks
   end
-  -- A condor (the last tier) is a hole in one on a par 5, so it only exists from CONDOR_MIN_PAR.
-  local tiersForPar = par >= CONDOR_MIN_PAR and MAX_BONUS_TIERS or math.min(par, MAX_BONUS_TIERS - 1)
+  -- A tier that needs a hole in one is left out, so a hole has tiers up to one under par.
+  local tiersForPar = math.min(math.max(par - 1, 0), MAX_BONUS_TIERS)
   return 1 + math.min(bonusTierLimit, tiersForPar) + styleChecks
 end
 
@@ -171,11 +207,18 @@ function onClear(slotData)
   slotData = slotData or {}
   currentItemIndex = -1
   powerSteps = 0
+  speedSteps = 0
+  windSteps = 0
   checkedSlots = {}
   unlockedHoles = {}
   unlockedPerCourse = {}
-  startingPowerCap = slotData["starting_power_cap"] or 20
-  powerCapIncrement = slotData["power_cap_increment"] or 10
+  startingPowerCap = slotData["starting_power_cap"] or 25
+  powerCapIncrement = slotData["power_cap_increment"] or 25
+  restrictPower = slotData["restrict_power"] ~= false
+  speedMode = slotData["player_speed_mode"] or 0
+  windMode = slotData["wind_mode"] or 0
+  speedIncrement = slotData["player_speed_increment"] or 50
+  maxSpeed = slotData["max_player_speed"] or 300
   bonusTierLimit = slotData["bonus_checks"] or 0
   speedrunChecks = slotData["speedrun_checks"] == true
   chipInChecks = slotData["chip_in_checks"] == true
@@ -191,6 +234,7 @@ function onClear(slotData)
     end
   end
   updatePowerCap()
+  updateSpeedAndWind()
   for courseCode in pairs(COURSE_HOLE_COUNT) do
     refreshCourseTile(courseCode)
   end
@@ -201,6 +245,22 @@ function onClear(slotData)
   end
   if slotData["jump_unlock"] == 0 then
     setActive("jump", true)
+  end
+  -- Settings the seed does not restrict have no items, so their tiles are lit from the start.
+  if slotData["restrict_angles"] == false then
+    for _, code in ipairs(ALL_CODES) do
+      if string.match(code, "^angle_") or code == "free_aim" then
+        setActive(code, true)
+      end
+    end
+  end
+  if slotData["restrict_holes"] == false then
+    for _, code in ipairs(ALL_CODES) do
+      if HOLE_COURSE[code] then
+        setActive(code, true)
+        noteHoleUnlocked(code)
+      end
+    end
   end
 
   setUpGoalTiles(slotData)
@@ -221,6 +281,16 @@ function onItem(index, itemId, itemName, playerNumber)
   if itemName == POWER_ITEM_NAME then
     powerSteps = powerSteps + 1
     updatePowerCap()
+    return
+  end
+  if itemName == SPEED_ITEM_NAME then
+    speedSteps = speedSteps + 1
+    updateSpeedAndWind()
+    return
+  end
+  if itemName == WIND_ITEM_NAME then
+    windSteps = windSteps + 1
+    updateSpeedAndWind()
     return
   end
 

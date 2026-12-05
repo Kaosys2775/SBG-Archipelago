@@ -6,7 +6,7 @@ namespace SbgArchipelago.Core
 {
     /// <summary>
     /// A fixed set of aim angles and a power cap used to play-test whether a hole can be finished with them, in place
-    /// of what the seed has unlocked. Pure logic with no game dependencies.
+    /// of what the seed has unlocked.
     /// </summary>
     internal sealed class TestProfile
     {
@@ -26,19 +26,15 @@ namespace SbgArchipelago.Core
         /// <summary>The usable angles in ascending order; always includes putting (0).</summary>
         internal IReadOnlyList<int> Angles { get; }
 
-        /// <summary>True when every angle may be used.</summary>
         internal bool HasFreeAim { get; }
 
-        /// <summary>The power cap as a percent of full power.</summary>
         internal int PowerCapPercent { get; }
 
         /// <summary>
         /// Reads a profile from console text.
         /// </summary>
         /// <param name="anglesText">Comma separated angles such as "0,60", or "free" for every angle.</param>
-        /// <param name="powerCapPercent">The power cap, 1 to 100.</param>
         /// <param name="profile">The profile when the text is valid.</param>
-        /// <param name="error">What was wrong when it is not.</param>
         internal static bool TryParse(string anglesText, int powerCapPercent, out TestProfile profile, out string error)
         {
             profile = null;

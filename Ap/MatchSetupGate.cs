@@ -37,6 +37,11 @@ namespace SbgArchipelago.Ap
             }
 
             SlotSettings settings = Plugin.Client.Settings;
+            if (!settings.RestrictHoles)
+            {
+                return true;
+            }
+
             return HoleGate.IsHoleUnlocked(holeGlobalIndex, settings.CourseOfHole, settings.IncludedCourses, IsUnlockedByItems);
         }
 
@@ -97,8 +102,8 @@ namespace SbgArchipelago.Ap
         /// <returns>True when the choice was redirected.</returns>
         internal static bool TryRedirectToUnlockedHoles(ref int courseIndex)
         {
-            CourseData[] courses = GameManager.AllCourses.Courses;
-            if (!UnlockGate.IsActive || !NetworkServer.active || courseIndex < 0 || courseIndex >= courses.Length)
+            IReadOnlyList<CourseData> courses = GameManager.AllCourses.Courses;
+            if (!UnlockGate.IsActive || !NetworkServer.active || courseIndex < 0 || courseIndex >= courses.Count)
             {
                 return false;
             }
@@ -179,9 +184,9 @@ namespace SbgArchipelago.Ap
 
         private static void ApplyToCourseButtons(MatchSetupMenu menu)
         {
-            CourseData[] courses = GameManager.AllCourses.Courses;
+            IReadOnlyList<CourseData> courses = GameManager.AllCourses.Courses;
             // The last button is the custom hole list, which is never locked itself.
-            for (int index = 0; index < courses.Length && index < menu.cachedCourseButtons.Count; index++)
+            for (int index = 0; index < courses.Count && index < menu.cachedCourseButtons.Count; index++)
             {
                 MatchSetupMenuCourseButton courseButton = menu.cachedCourseButtons[index];
                 if (courseButton == null)

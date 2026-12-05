@@ -22,12 +22,15 @@ namespace SbgArchipelago.Core
         private bool hasFreeAim;
         private bool hasDive;
         private bool hasJump;
+        private bool hasOvercharge;
+        private readonly HashSet<string> boxLocks = new HashSet<string>();
         private int powerCapSteps;
+        private int playerSpeedSteps;
+        private int windSteps;
 
         /// <summary>
         /// Records one received item.
         /// </summary>
-        /// <param name="itemName">The item's name.</param>
         /// <returns>What kind of item it was; traps and filler change no state.</returns>
         internal ItemKind Apply(string itemName)
         {
@@ -44,6 +47,18 @@ namespace SbgArchipelago.Core
                         break;
                     case ItemKind.PowerCap:
                         powerCapSteps++;
+                        break;
+                    case ItemKind.Overcharge:
+                        hasOvercharge = true;
+                        break;
+                    case ItemKind.BoxLock:
+                        boxLocks.Add(itemName);
+                        break;
+                    case ItemKind.PlayerSpeed:
+                        playerSpeedSteps++;
+                        break;
+                    case ItemKind.Wind:
+                        windSteps++;
                         break;
                     case ItemKind.Dive:
                         hasDive = true;
@@ -99,9 +114,6 @@ namespace SbgArchipelago.Core
             }
         }
 
-        /// <summary>
-        /// Whether the Dive item has been received.
-        /// </summary>
         internal bool HasDive
         {
             get
@@ -113,9 +125,6 @@ namespace SbgArchipelago.Core
             }
         }
 
-        /// <summary>
-        /// Whether the Jump item has been received.
-        /// </summary>
         internal bool HasJump
         {
             get
@@ -159,12 +168,55 @@ namespace SbgArchipelago.Core
         /// The current power cap as a percent of full power.
         /// </summary>
         /// <param name="startingCap">The cap before any Progressive Power Cap item.</param>
-        /// <param name="increment">Percent added by each item.</param>
         internal int PowerCapPercent(int startingCap, int increment)
         {
             lock (sync)
             {
                 return Math.Min(FULL_POWER_PERCENT, startingCap + powerCapSteps * increment);
+            }
+        }
+
+        internal bool HasOvercharge
+        {
+            get
+            {
+                lock (sync)
+                {
+                    return hasOvercharge;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Whether an "Item Boxes: ..." item has been received.
+        /// </summary>
+        internal bool IsBoxLockUnlocked(string itemName)
+        {
+            lock (sync)
+            {
+                return boxLocks.Contains(itemName);
+            }
+        }
+
+        internal int PlayerSpeedSteps
+        {
+            get
+            {
+                lock (sync)
+                {
+                    return playerSpeedSteps;
+                }
+            }
+        }
+
+        internal int WindSteps
+        {
+            get
+            {
+                lock (sync)
+                {
+                    return windSteps;
+                }
             }
         }
 

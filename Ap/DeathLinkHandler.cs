@@ -6,31 +6,38 @@ using UnityEngine;
 namespace SbgArchipelago.Ap
 {
     /// <summary>
-    /// DeathLink: when the player is eliminated, tell everyone else; when someone else's DeathLink arrives, send the
-    /// player back to the start of the hole. All of this only happens if the seed has DeathLink on.
+    /// DeathLink: when a player in the host's lobby is eliminated, tell everyone else; when a DeathLink arrives, end the
+    /// match for the lobby, as if the host had pressed Cancel Match. Players on the same slot, in this lobby or in another
+    /// one, are all reached this way. Only the host acts. All of this only happens if the seed has DeathLink on.
     /// </summary>
     internal static class DeathLinkHandler
     {
         private const float COOLDOWN_SECONDS = 5f;
         private const float SUPPRESS_SEND_AFTER_RECEIVE_SECONDS = 8f;
-        // The respawn target for a received DeathLink: the tee (or the last checkpoint), the closest thing to dying.
-        private const RespawnTarget RESPAWN_TARGET = RespawnTarget.TeeOrCheckpoint;
-
         private static readonly DeathLinkPolicy Policy = new DeathLinkPolicy(COOLDOWN_SECONDS, SUPPRESS_SEND_AFTER_RECEIVE_SECONDS);
 
+        private static bool IsDeathLinkOn =>
+            Plugin.Client.Settings != null && Plugin.Client.Settings.DeathLink && Plugin.Client.State == ApConnectionState.Connected;
+
         /// <summary>
-        /// Called when the local player has been eliminated from a hole. Main thread only.
+        /// Called on the host when a golfer in its lobby has been eliminated from a hole. Main thread only. With other
+        /// players in the lobby the match ends for all of them, so nobody is left playing after the link has gone out.
         /// </summary>
+        /// <param name="playerName">Who was eliminated.</param>
         /// <param name="reasonText">A short description, such as "fell into the water".</param>
-        internal static void OnLocalPlayerEliminated(string reasonText)
+        internal static void OnPlayerEliminated(string playerName, string reasonText)
         {
-            SlotSettings settings = Plugin.Client.Settings;
-            if (settings == null || !settings.DeathLink || !Policy.TryAcceptSend(Time.unscaledTime))
+            if (!IsDeathLinkOn || !Policy.TryAcceptSend(Time.unscaledTime))
             {
                 return;
             }
 
-            Plugin.Client.SendDeathLink($"{Plugin.Client.OwnSlotName} {reasonText}");
+            Plugin.Client.SendDeathLink($"{playerName} {reasonText}");
+            if (!PlayState.IsOnlyPlayerInMatch)
+            {
+                // Not now: the game is still in the middle of handling the elimination.
+                MainThread.Post(EndMatch);
+            }
         }
 
         /// <summary>
@@ -40,22 +47,33 @@ namespace SbgArchipelago.Ap
         {
             // A death does nothing in the menu or the driving range; it is dropped rather than saved up, so it
             // cannot ambush the player at the start of their next hole.
-            PlayerGolfer golfer = PlayState.GetLocalGolferInPlay();
-            if (golfer == null)
+            if (!IsDeathLinkOn || PlayState.GetLocalGolferInPlay() == null)
             {
                 Plugin.Log.LogInfo($"[SBG-AP] DeathLink from {source} ignored: you are not in the middle of a hole.");
                 return;
             }
 
-            if (!Policy.TryAcceptReceived(Time.unscaledTime, source, Plugin.Client.OwnSlotName))
+            if (!Policy.TryAcceptReceived(Time.unscaledTime))
             {
                 return;
             }
 
-            bool started = golfer.PlayerInfo.Movement.TryBeginRespawn(isRestart: false, RESPAWN_TARGET, immediate: true);
             string description = string.IsNullOrEmpty(cause) ? $"{source} died" : cause;
-            Plugin.Log.LogInfo($"[SBG-AP] DeathLink from {source}: {description} (respawn started: {started}).");
-            ApOverlay.Show($"DeathLink! {description}", FeedTone.Trap);
+            Plugin.Log.LogInfo($"[SBG-AP] DeathLink from {source}: {description}. Ending the match.");
+            ApOverlay.Show($"DeathLink! {description}. Back to the driving range.", FeedTone.Trap);
+            EndMatch();
+        }
+
+        // The same steps as the host confirming Cancel Match in the lobby menu.
+        private static void EndMatch()
+        {
+            if (SingletonNetworkBehaviour<MatchSetupMenu>.HasInstance)
+            {
+                SingletonNetworkBehaviour<MatchSetupMenu>.Instance.SetEnabled(false);
+            }
+
+            PauseMenu.Unpause();
+            CourseManager.EndCourse();
         }
     }
 }

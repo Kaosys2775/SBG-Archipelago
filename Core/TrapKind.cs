@@ -35,7 +35,6 @@ namespace SbgArchipelago.Core
         /// <summary>
         /// Looks up the trap an item name stands for.
         /// </summary>
-        /// <param name="itemName">The item name from the server.</param>
         /// <param name="kind">The trap, when the name is a known trap.</param>
         /// <returns>False for a name this mod has no trap for.</returns>
         internal static bool TryFromItemName(string itemName, out TrapKind kind)
@@ -110,9 +109,6 @@ namespace SbgArchipelago.Core
             return kind >= TrapKind.Mulligan;
         }
 
-        /// <summary>
-        /// A short readable name for messages.
-        /// </summary>
         internal static string DisplayName(TrapKind kind)
         {
             switch (kind)

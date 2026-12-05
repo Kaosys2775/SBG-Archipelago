@@ -23,9 +23,6 @@ namespace SbgArchipelago.Ap
         private const string KEY_DEATH_LINK = "death_link";
         private const string KEY_BONUS_CHECKS = "bonus_checks";
 
-        /// <summary>
-        /// Whether this seed has DeathLink on.
-        /// </summary>
         internal bool DeathLink { get; private set; }
         private const string KEY_BONUS_TIER_OFFSETS = "bonus_tier_id_offsets";
         private const string KEY_HOLE_PARS = "hole_pars";
@@ -50,9 +47,6 @@ namespace SbgArchipelago.Ap
         /// </summary>
         internal int PowerSurgeSeconds { get; private set; }
 
-        /// <summary>
-        /// Strokes under par the total_under_par goal asks for.
-        /// </summary>
         internal int GoalUnderPar { get; private set; }
 
         /// <summary>
@@ -82,6 +76,17 @@ namespace SbgArchipelago.Ap
             return ids;
         }
         private const string KEY_PAR_TIME = "par_time";
+        private const string KEY_SIDESPIN_MODE = "sidespin_mode";
+        private const string KEY_BOX_LOCK_MODE = "box_lock_mode";
+        private const string KEY_HOLE_BOX_ITEMS = "hole_box_items";
+        private const string KEY_SOLO_ITEM_WEIGHTS = "solo_item_weights";
+        private const string KEY_RESTRICT_ANGLES = "restrict_angles";
+        private const string KEY_RESTRICT_POWER = "restrict_power";
+        private const string KEY_RESTRICT_HOLES = "restrict_holes";
+        private const string KEY_WIND_MODE = "wind_mode";
+        private const string KEY_PLAYER_SPEED_MODE = "player_speed_mode";
+        private const string KEY_PLAYER_SPEED_INCREMENT = "player_speed_increment";
+        private const string KEY_MAX_PLAYER_SPEED = "max_player_speed";
         private const string KEY_SOLO_ITEM_POOL = "solo_item_pool";
         private const string KEY_WALKING_TRAP_SECONDS = "walking_only_trap_seconds";
         private const string KEY_ANGLE_LOCK_TRAP_SECONDS = "angle_lock_trap_seconds";
@@ -94,9 +99,55 @@ namespace SbgArchipelago.Ap
         internal DiveMode DiveMode { get; private set; }
 
         /// <summary>
-        /// Whether the game's Par Time Per Hole rule is forced on.
+        /// How the game's Par Time Per Hole rule is handled: forced on, forced off, or left to the lobby.
         /// </summary>
-        internal bool ParTime { get; private set; }
+        internal ParTimeMode ParTime { get; private set; }
+
+        /// <summary>
+        /// How the Overcharge Sidespin rule is handled: on until the Overcharge Control item (progressive), always on, or free.
+        /// </summary>
+        internal RuleMode SidespinMode { get; private set; }
+
+        internal BoxLockMode BoxLockMode { get; private set; }
+
+        /// <summary>
+        /// The item that unlocks the boxes on each hole, indexed by global index; empty where boxes are not locked.
+        /// </summary>
+        internal IReadOnlyList<string> HoleBoxItems { get; private set; }
+
+        /// <summary>
+        /// The seed's odds for the custom solo item pool, by item type name. Items left out keep the average of the game's pools.
+        /// </summary>
+        internal IReadOnlyDictionary<string, int> SoloItemWeights { get; private set; }
+
+        /// <summary>
+        /// Whether aim angles are locked until found. When false every angle is free.
+        /// </summary>
+        internal bool RestrictAngles { get; private set; }
+
+        /// <summary>
+        /// Whether swing power is capped until Progressive Power Cap items are found. When false the lobby decides.
+        /// </summary>
+        internal bool RestrictPower { get; private set; }
+
+        /// <summary>
+        /// Whether holes (or courses) are locked until found. When false every hole can be played.
+        /// </summary>
+        internal bool RestrictHoles { get; private set; }
+
+        internal RuleMode WindMode { get; private set; }
+
+        internal RuleMode PlayerSpeedMode { get; private set; }
+
+        /// <summary>
+        /// Percent each Progressive Player Speed item adds to the highest allowed speed.
+        /// </summary>
+        internal int PlayerSpeedIncrement { get; private set; }
+
+        /// <summary>
+        /// The highest player speed in percent, once every Progressive Player Speed item is found.
+        /// </summary>
+        internal int MaxPlayerSpeed { get; private set; }
 
         /// <summary>
         /// The item pool (1 = in the lead, up to 4) item boxes use when the player is alone in the lobby.
@@ -126,9 +177,6 @@ namespace SbgArchipelago.Ap
         /// </summary>
         internal string GoalProgressKey { get; private set; }
 
-        /// <summary>
-        /// The number of holes the hole_count goal asks for.
-        /// </summary>
         internal int GoalHoleCount { get; private set; }
 
         /// <summary>
@@ -141,9 +189,6 @@ namespace SbgArchipelago.Ap
         /// </summary>
         internal int HolesInSeed => CourseOfHole.Count(course => IncludedCourses.Contains(course));
 
-        /// <summary>
-        /// How many holes one win condition needs in this seed.
-        /// </summary>
         internal int RequiredHolesFor(GoalType goal) => GoalRule.RequiredHoles(goal, GoalHoleCount, HolesInSeed);
 
         /// <summary>
@@ -156,14 +201,8 @@ namespace SbgArchipelago.Ap
         private const string KEY_SPEEDRUN_OFFSET = "speedrun_location_id_offset";
         private const string KEY_CHIP_IN_OFFSET = "chip_in_location_id_offset";
 
-        /// <summary>
-        /// Whether every hole has a check for the game's speedrun bonus.
-        /// </summary>
         internal bool SpeedrunChecks { get; private set; }
 
-        /// <summary>
-        /// Whether every hole has a check for the game's chip-in bonus.
-        /// </summary>
         internal bool ChipInChecks { get; private set; }
 
         /// <summary>
@@ -193,9 +232,6 @@ namespace SbgArchipelago.Ap
         internal IReadOnlyList<int> HolePars { get; private set; }
         private const string KEY_UNLOCK_MODE = "unlock_mode";
 
-        /// <summary>
-        /// Whether item boxes are limited to the item types the player has received.
-        /// </summary>
         internal ItemBoxMode ItemBoxMode { get; private set; }
         private const string KEY_HOLE_ACCESS_ITEMS = "hole_access_items";
 
@@ -246,7 +282,6 @@ namespace SbgArchipelago.Ap
         /// Reads the settings from raw slot data.
         /// </summary>
         /// <param name="slotData">The slot data dictionary from the login response.</param>
-        /// <returns>The parsed settings.</returns>
         /// <exception cref="InvalidOperationException">A required key is missing, which means the apworld and mod versions do not match.</exception>
         internal static SlotSettings Parse(IDictionary<string, object> slotData)
         {
@@ -270,7 +305,18 @@ namespace SbgArchipelago.Ap
                 PowerSurgeSeconds = Convert.ToInt32(Require(slotData, KEY_POWER_SURGE_SECONDS)),
                 GoalUnderPar = Convert.ToInt32(Require(slotData, KEY_GOAL_UNDER_PAR)),
                 DiveMode = (DiveMode)Convert.ToInt32(Require(slotData, KEY_DIVE_UNLOCK)),
-                ParTime = Convert.ToBoolean(Require(slotData, KEY_PAR_TIME)),
+                ParTime = (ParTimeMode)Convert.ToInt32(Require(slotData, KEY_PAR_TIME)),
+                SidespinMode = (RuleMode)Convert.ToInt32(Require(slotData, KEY_SIDESPIN_MODE)),
+                BoxLockMode = (BoxLockMode)Convert.ToInt32(Require(slotData, KEY_BOX_LOCK_MODE)),
+                HoleBoxItems = ReadStrings(Require(slotData, KEY_HOLE_BOX_ITEMS)),
+                SoloItemWeights = ReadWeights(Require(slotData, KEY_SOLO_ITEM_WEIGHTS)),
+                RestrictAngles = Convert.ToBoolean(Require(slotData, KEY_RESTRICT_ANGLES)),
+                RestrictPower = Convert.ToBoolean(Require(slotData, KEY_RESTRICT_POWER)),
+                RestrictHoles = Convert.ToBoolean(Require(slotData, KEY_RESTRICT_HOLES)),
+                WindMode = (RuleMode)Convert.ToInt32(Require(slotData, KEY_WIND_MODE)),
+                PlayerSpeedMode = (RuleMode)Convert.ToInt32(Require(slotData, KEY_PLAYER_SPEED_MODE)),
+                PlayerSpeedIncrement = Convert.ToInt32(Require(slotData, KEY_PLAYER_SPEED_INCREMENT)),
+                MaxPlayerSpeed = Convert.ToInt32(Require(slotData, KEY_MAX_PLAYER_SPEED)),
                 SoloItemPool = Convert.ToInt32(Require(slotData, KEY_SOLO_ITEM_POOL)),
                 WalkingOnlyTrapSeconds = Convert.ToInt32(Require(slotData, KEY_WALKING_TRAP_SECONDS)),
                 AngleLockTrapSeconds = Convert.ToInt32(Require(slotData, KEY_ANGLE_LOCK_TRAP_SECONDS)),
@@ -298,6 +344,28 @@ namespace SbgArchipelago.Ap
             }
 
             return list;
+        }
+
+        // The weights arrive as a JSON object from the server or a save file, and as a plain dictionary in tests.
+        private static Dictionary<string, int> ReadWeights(object value)
+        {
+            var weights = new Dictionary<string, int>();
+            if (value is System.Collections.IDictionary dictionary)
+            {
+                foreach (System.Collections.DictionaryEntry entry in dictionary)
+                {
+                    weights[entry.Key.ToString()] = Convert.ToInt32(entry.Value is Newtonsoft.Json.Linq.JValue token ? token.Value : entry.Value);
+                }
+            }
+            else if (value is Newtonsoft.Json.Linq.JObject jsonObject)
+            {
+                foreach (KeyValuePair<string, Newtonsoft.Json.Linq.JToken> pair in jsonObject)
+                {
+                    weights[pair.Key] = (int)pair.Value;
+                }
+            }
+
+            return weights;
         }
 
         private static object Read(IDictionary<string, object> slotData, string key)

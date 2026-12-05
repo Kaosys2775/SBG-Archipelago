@@ -11,7 +11,6 @@ from .constants import (
     BONUS_TIER_ID_STEP,
     BONUS_TIER_NAMES,
     CHIP_IN_ID_BASE,
-    CONDOR_MIN_PAR,
     DRIVING_RANGE_LOCATION_ID,
     DRIVING_RANGE_LOCATION_NAME,
     GAME_NAME,
@@ -19,7 +18,6 @@ from .constants import (
     HOLES_FILE,
     MAX_BONUS_TIERS,
     SPEEDRUN_ID_BASE,
-    TIERS_WITHOUT_CONDOR,
 )
 
 
@@ -61,13 +59,11 @@ class HoleInfo:
     def bonus_tier_count(self) -> int:
         """How many bonus tiers this hole can have.
 
-        Tier N means finishing N strokes under par, which needs at least one stroke to be possible: a par 3 can be
-        played to par, birdie or eagle (a hole in one) and a par 4 also to albatross. A condor is a hole in one on a
-        par 5, which is not a fair check, so it only exists on a par 6 or higher.
+        Tier N means finishing N strokes under par. A tier that needs a hole in one is left out, because many holes
+        cannot be holed in one: a par 3 has par and birdie, a par 4 also eagle, a par 5 also albatross and a par 6 or
+        higher also condor.
         """
-        if self.par >= CONDOR_MIN_PAR:
-            return MAX_BONUS_TIERS
-        return min(self.par, TIERS_WITHOUT_CONDOR)
+        return min(max(self.par - 1, 0), MAX_BONUS_TIERS)
 
     def bonus_location_name(self, tier: int) -> str:
         """The bonus location for finishing this hole at the given tier (0 = par) or better."""

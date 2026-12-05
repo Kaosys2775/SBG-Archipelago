@@ -14,7 +14,6 @@ namespace SbgArchipelago.Ui
         /// <summary>
         /// Shows one reply.
         /// </summary>
-        /// <param name="text">The reply, without markup.</param>
         /// <param name="isHint">True for a hint, which is also put on screen.</param>
         internal static void Show(string text, bool isHint)
         {

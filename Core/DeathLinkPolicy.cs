@@ -1,16 +1,19 @@
 namespace SbgArchipelago.Core
 {
     /// <summary>
-    /// Decides which DeathLinks to act on and which of the player's own deaths to broadcast, so a death does not
-    /// bounce back and forth between players or flood the room. Pure logic with no game dependencies; use from one
-    /// thread only.
+    /// Decides which DeathLinks to act on and which of the player's own deaths to broadcast, so a death does not bounce
+    /// back and forth between players or flood the room. use from one thread only.
     /// </summary>
     internal sealed class DeathLinkPolicy
     {
+        // The server sends a DeathLink back to the client that sent it. The library drops an exact copy, this is the backstop.
+        private const float ECHO_WINDOW_SECONDS = 3f;
+
         private readonly float cooldownSeconds;
         private readonly float suppressSendAfterReceiveSeconds;
         private float nextAcceptedReceiveTime;
         private float nextAllowedSendTime;
+        private float lastSendTime = float.NegativeInfinity;
 
         /// <param name="cooldownSeconds">Minimum gap between two DeathLinks being acted on, and between two being sent.</param>
         /// <param name="suppressSendAfterReceiveSeconds">
@@ -26,13 +29,13 @@ namespace SbgArchipelago.Core
         /// <summary>
         /// Whether to act on a received DeathLink.
         /// </summary>
-        /// <param name="now">The current time in seconds.</param>
-        /// <param name="source">Who sent it.</param>
-        /// <param name="ownName">This player's own slot name.</param>
-        /// <returns>False for the player's own DeathLink coming back, and for ones arriving too soon after the last.</returns>
-        internal bool TryAcceptReceived(float now, string source, string ownName)
+        /// <returns>
+        /// False for our own DeathLink coming back and for ones arriving too soon after the last. A link from the slot's
+        /// own name is accepted at any other time: it comes from a teammate or another lobby on the same slot.
+        /// </returns>
+        internal bool TryAcceptReceived(float now)
         {
-            if (source == ownName || now < nextAcceptedReceiveTime)
+            if (now - lastSendTime < ECHO_WINDOW_SECONDS || now < nextAcceptedReceiveTime)
             {
                 return false;
             }
@@ -50,7 +53,6 @@ namespace SbgArchipelago.Core
         /// <summary>
         /// Whether to broadcast the player's own death.
         /// </summary>
-        /// <param name="now">The current time in seconds.</param>
         internal bool TryAcceptSend(float now)
         {
             if (now < nextAllowedSendTime)
@@ -59,6 +61,7 @@ namespace SbgArchipelago.Core
             }
 
             nextAllowedSendTime = now + cooldownSeconds;
+            lastSendTime = now;
             return true;
         }
     }

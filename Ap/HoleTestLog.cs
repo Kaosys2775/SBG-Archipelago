@@ -21,7 +21,6 @@ namespace SbgArchipelago.Ap
         /// <summary>
         /// Records whether a hole could be finished under a test profile.
         /// </summary>
-        /// <param name="holeGlobalIndex">The hole that was played.</param>
         /// <param name="profile">The angles and power cap it was played with.</param>
         /// <param name="passed">True when the hole could be finished.</param>
         /// <param name="note">Optional free text, such as what blocked the player.</param>
