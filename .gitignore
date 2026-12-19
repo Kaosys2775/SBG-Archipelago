@@ -42,3 +42,7 @@ commit-message.txt
 # Scratch output from running the test server by hand
 _dev/*.err
 _dev/*.out
+
+# Internal tooling stays local
+scripts/
+_dev/

@@ -5,30 +5,28 @@ using SbgArchipelago.Ap;
 namespace SbgArchipelago.Patches
 {
     /// <summary>
-    /// The game decides speedrun and chip-in itself, and announces each with an info feed message for the player. The
-    /// messages are shown even when the lobby has the matching score bonus switched off, so they are a reliable signal.
+    /// The game decides speedrun and chip-in itself, and announces them in one info feed message for the player. The
+    /// message carries both flags even when the lobby has the matching score bonus switched off, so it is a reliable signal.
     /// They are recorded for whichever player earned them, because in a co-op lobby the host scores every player.
     /// </summary>
-    [HarmonyPatch(typeof(InfoFeed), nameof(InfoFeed.ShowSpeedrunMessage))]
-    internal static class PatchSpeedrunMessage
+    [HarmonyPatch(typeof(InfoFeed), nameof(InfoFeed.ShowFinishedHoleMessage))]
+    internal static class PatchFinishedHoleMessage
     {
-        private static void Prefix(PlayerInfo player)
+        private static void Prefix(PlayerInfo player, bool isChipIn, bool isSpeedrun)
         {
-            if (player != null)
+            if (player == null)
             {
-                HoleStyleFlags.MarkSpeedrun(player.PlayerId.Guid);
+                return;
             }
-        }
-    }
 
-    [HarmonyPatch(typeof(InfoFeed), nameof(InfoFeed.ShowChipInMessage))]
-    internal static class PatchChipInMessage
-    {
-        private static void Prefix(PlayerInfo player)
-        {
-            if (player != null)
+            if (isChipIn)
             {
                 HoleStyleFlags.MarkChipIn(player.PlayerId.Guid);
+            }
+
+            if (isSpeedrun)
+            {
+                HoleStyleFlags.MarkSpeedrun(player.PlayerId.Guid);
             }
         }
     }

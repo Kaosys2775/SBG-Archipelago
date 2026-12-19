@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.11.2 (beta)
+
+For game 1.5.0 and its December 18 update. Generate a new seed with this apworld to play Lava. Seeds from apworld 0.11.0
+still work, but Lava stays locked in them.
+
+- Added the Lava course: its holes, checks, hole access items and box lock items. The goal and starting hole counts go up to
+  99, and the starting course count up to 6.
+- The pause menu item odds list the jump boxes, which the game update added to it.
+
+## 0.11.1 (beta)
+
+For game 1.5.0. Seeds from apworld 0.11.0 keep working.
+
+- Fixed the mod failing to load its patches on game 1.5.0, which merged the chip-in and speedrun messages into one.
+- Jump locked no longer blocks jumps that an item makes you do.
+- Fireball, Switcheroo and Wall (new in 1.5.0) have no unlock item yet, so item boxes may give them at any time.
+
 ## 0.11.0 (beta)
 
 Seeds made with 0.10 or earlier do not work with this version; generate a new one. Finish a running 0.10 seed on 0.10.

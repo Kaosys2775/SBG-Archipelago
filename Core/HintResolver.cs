@@ -75,7 +75,7 @@ namespace SbgArchipelago.Core
         private const string COURSE_SUFFIX = " Access";
 
         // The game's item box types, as the apworld names them.
-        private static readonly string[] BoxItemTypes =
+        internal static readonly string[] BoxItemTypes =
         {
             "Coffee", "DuelingPistol", "ElephantGun", "Airhorn", "SpringBoots", "GolfCart", "RocketLauncher", "Landmine",
             "Electromagnet", "OrbitalLaser", "RocketDriver", "FreezeBomb", "SmokeBomb", "FlashCamera", "Thunderstorm", "Railgun",

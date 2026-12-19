@@ -27,7 +27,9 @@ namespace SbgArchipelago.Ap
         /// </summary>
         internal static bool IsAllowed(ItemType itemType)
         {
-            return !IsRestricted || Plugin.Client.Unlocks.IsBoxItemUnlocked(itemType.ToString());
+            // Types with no unlock item (Fireball, Switcheroo and Wall from game 1.5.0) are never locked.
+            string name = itemType.ToString();
+            return !IsRestricted || !HintResolver.BoxItemTypes.Contains(name) || Plugin.Client.Unlocks.IsBoxItemUnlocked(name);
         }
 
         /// <summary>

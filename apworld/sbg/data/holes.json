@@ -646,5 +646,149 @@
     "name": "Sky Lane",
     "par": 5,
     "scene": "Sky Lane"
+  },
+  {
+    "global_index": 81,
+    "course": "Lava",
+    "course_hole_number": 1,
+    "name": "Heatwave",
+    "par": 5,
+    "scene": "Heatwave"
+  },
+  {
+    "global_index": 82,
+    "course": "Lava",
+    "course_hole_number": 2,
+    "name": "Courtyard",
+    "par": 5,
+    "scene": "Courtyard"
+  },
+  {
+    "global_index": 83,
+    "course": "Lava",
+    "course_hole_number": 3,
+    "name": "Zig Zag",
+    "par": 4,
+    "scene": "Zig Zag"
+  },
+  {
+    "global_index": 84,
+    "course": "Lava",
+    "course_hole_number": 4,
+    "name": "Spire",
+    "par": 4,
+    "scene": "Spire"
+  },
+  {
+    "global_index": 85,
+    "course": "Lava",
+    "course_hole_number": 5,
+    "name": "Jacuzzi",
+    "par": 5,
+    "scene": "Jacuzzi"
+  },
+  {
+    "global_index": 86,
+    "course": "Lava",
+    "course_hole_number": 6,
+    "name": "Gatehouse",
+    "par": 4,
+    "scene": "Gatehouse"
+  },
+  {
+    "global_index": 87,
+    "course": "Lava",
+    "course_hole_number": 7,
+    "name": "Siege",
+    "par": 4,
+    "scene": "Siege"
+  },
+  {
+    "global_index": 88,
+    "course": "Lava",
+    "course_hole_number": 8,
+    "name": "Skull Rock",
+    "par": 6,
+    "scene": "Skull Rock"
+  },
+  {
+    "global_index": 89,
+    "course": "Lava",
+    "course_hole_number": 9,
+    "name": "Magmaw",
+    "par": 4,
+    "scene": "Magmaw"
+  },
+  {
+    "global_index": 90,
+    "course": "Lava",
+    "course_hole_number": 10,
+    "name": "Arena",
+    "par": 3,
+    "scene": "Arena"
+  },
+  {
+    "global_index": 91,
+    "course": "Lava",
+    "course_hole_number": 11,
+    "name": "Pendulum",
+    "par": 5,
+    "scene": "Pendulum"
+  },
+  {
+    "global_index": 92,
+    "course": "Lava",
+    "course_hole_number": 12,
+    "name": "No Man's Land",
+    "par": 5,
+    "scene": "No Man's Land"
+  },
+  {
+    "global_index": 93,
+    "course": "Lava",
+    "course_hole_number": 13,
+    "name": "Molten Crossing",
+    "par": 4,
+    "scene": "Molten Crossing"
+  },
+  {
+    "global_index": 94,
+    "course": "Lava",
+    "course_hole_number": 14,
+    "name": "Grasp",
+    "par": 4,
+    "scene": "Grasp"
+  },
+  {
+    "global_index": 95,
+    "course": "Lava",
+    "course_hole_number": 15,
+    "name": "Detour",
+    "par": 3,
+    "scene": "Detour"
+  },
+  {
+    "global_index": 96,
+    "course": "Lava",
+    "course_hole_number": 16,
+    "name": "Ruins",
+    "par": 5,
+    "scene": "Ruins"
+  },
+  {
+    "global_index": 97,
+    "course": "Lava",
+    "course_hole_number": 17,
+    "name": "Chain Reaction",
+    "par": 4,
+    "scene": "Chain Reaction"
+  },
+  {
+    "global_index": 98,
+    "course": "Lava",
+    "course_hole_number": 18,
+    "name": "Brimstone",
+    "par": 6,
+    "scene": "Brimstone"
   }
 ]

@@ -72,12 +72,15 @@ namespace SbgArchipelago.Ap
             }
         }
 
-        // Pool 0 is "ahead of ball", 1 to 4 the position based pools and 5 the mobility boxes; the same order the game lists.
-        private static readonly int[] PoolIndices = { 1, 2, 3, 4, 5, 0 };
+        // Pool 0 is "ahead of ball", 1 to 4 the position based pools, 5 the mobility boxes and 6 the jump boxes; the same order
+        // the game lists.
+        private static readonly int[] PoolIndices = { 1, 2, 3, 4, 6, 5, 0 };
 
-        // The mobility boxes have their own pool and no fallback; the others fall back on each other.
+        // The mobility and jump boxes have their own pool and no fallback; the others fall back on each other.
         private const int MOBILITY_POOL = 5;
-        // A key for the custom solo pool in the table of effective weights; the game's pools are 0 to 5.
+        private const int JUMP_POOL = 6;
+        private const int LAST_POSITION_POOL = 4;
+        // A key for the custom solo pool in the table of effective weights; the game's pools are 0 to 6.
         private const int SOLO_POOL = -1;
         private static readonly int[] OrdinaryPools = { 0, 1, 2, 3, 4 };
 
@@ -106,7 +109,8 @@ namespace SbgArchipelago.Ap
             foreach (int pool in PoolIndices)
             {
                 List<float> own = types.Select(type => pool == MOBILITY_POOL ? CustomItemPools.MobilityWeight(type) : rules.GetWeight(pool, type)).ToList();
-                result[pool] = ItemBoxOdds.EffectiveWeights(own, allowed, pool == MOBILITY_POOL ? null : ordinarySums);
+                bool isOwnSpawner = pool == MOBILITY_POOL || pool == JUMP_POOL;
+                result[pool] = ItemBoxOdds.EffectiveWeights(own, allowed, isOwnSpawner ? null : ordinarySums);
             }
 
             if (Plugin.Client.Settings.SoloItemPool == 0)
@@ -143,7 +147,7 @@ namespace SbgArchipelago.Ap
             else if (PlayState.IsHoleUnderWay && PlayState.IsOnlyPlayerInMatch && Plugin.Client.Settings.SoloItemPool > 1)
             {
                 // Alone, the player is always "in the lead"; the seed has item boxes use a better pool instead.
-                int pool = Mathf.Clamp(Plugin.Client.Settings.SoloItemPool, 1, PoolIndices.Length - 2);
+                int pool = Mathf.Clamp(Plugin.Client.Settings.SoloItemPool, 1, LAST_POSITION_POOL);
                 text += $"<color={LOCKED_COLOR}>Playing alone: boxes use the {menu.itemPoolLocStrings[pool]} odds</color>\n";
             }
 

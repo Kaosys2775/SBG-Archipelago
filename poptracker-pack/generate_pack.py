@@ -68,6 +68,7 @@ COURSE_STYLE = {
     "Desert": ("DE", (230, 150, 20)),
     "Snow": ("SN", (110, 170, 215)),
     "City": ("CI", (110, 110, 120)),
+    "Lava": ("LA", (220, 80, 30)),
 }
 DEFAULT_COURSE_STYLE = ("??", (90, 90, 90))
 # Where extract_game_images.py puts the game's own icons, and the few item boxes the game names differently.

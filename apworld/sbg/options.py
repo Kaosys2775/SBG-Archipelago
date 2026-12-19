@@ -77,7 +77,7 @@ class GoalHoleCount(Range):
 
     display_name = "Goal Hole Count"
     range_start = 1
-    range_end = 82
+    range_end = 99
     default = 40
 
 
@@ -256,7 +256,7 @@ class UnlockMode(Choice):
     """What one access item unlocks.
 
     individual_holes: every hole has its own access item. Holes you have not unlocked cannot be played.
-    whole_courses: one item per course (Coast, Forest, Desert, Snow, City) unlocks all of that course's holes.
+    whole_courses: one item per course (Coast, Forest, Desert, Snow, City, Lava) unlocks all of that course's holes.
     """
 
     display_name = "Unlock Mode"
@@ -276,7 +276,7 @@ class StartingHoleCount(Range):
 
     display_name = "Starting Hole Count"
     range_start = 1
-    range_end = 81
+    range_end = 99
     default = 18
 
 
@@ -285,7 +285,7 @@ class StartingCourseCount(Range):
 
     display_name = "Starting Course Count"
     range_start = 1
-    range_end = 5
+    range_end = 6
     default = 2
 
 

@@ -14,9 +14,10 @@ namespace SbgArchipelago.Patches
     [HarmonyPatch(typeof(PlayerMovement), nameof(PlayerMovement.TryTriggerJump))]
     internal static class PatchJump
     {
-        private static bool Prefix(PlayerMovement __instance, ref bool __result)
+        private static bool Prefix(PlayerMovement __instance, bool fromItemUse, ref bool __result)
         {
-            if (!UnlockGate.IsActive || !__instance.isLocalPlayer || UnlockGate.IsJumpAllowed)
+            // Jumps an item makes you do are not the player jumping.
+            if (fromItemUse || !UnlockGate.IsActive || !__instance.isLocalPlayer || UnlockGate.IsJumpAllowed)
             {
                 return true;
             }
@@ -76,7 +77,7 @@ namespace SbgArchipelago.Patches
                 return true;
             }
 
-            __instance.playerInfo.Movement.TryTriggerJump();
+            __instance.playerInfo.Movement.TryTriggerJump(fromItemUse: false);
             return false;
         }
     }

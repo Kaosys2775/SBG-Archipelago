@@ -62,7 +62,7 @@ namespace SbgArchipelago.Traps
                 localOrigin: Vector3.zero,
                 distance: 0f,
                 itemUser: null,
-                isReflected: false,
+                projectileReflectionData: ProjectileReflectionData.NotReflected,
                 isInSpecialState: false,
                 canHitWithNoUser: true,
                 hitTimestamp: NetworkTime.predictedTime);

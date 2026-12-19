@@ -5,7 +5,7 @@
         <AssemblyName>SBG-Archipelago</AssemblyName>
         <RootNamespace>SbgArchipelago</RootNamespace>
         <Product>SBG-Archipelago</Product>
-        <Version>0.11.0</Version>
+        <Version>0.11.2</Version>
         <LangVersion>latest</LangVersion>
         <RestoreAdditionalProjectSources>
             https://api.nuget.org/v3/index.json;
