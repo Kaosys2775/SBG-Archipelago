@@ -79,7 +79,7 @@ namespace SbgArchipelago.Core
         {
             "Coffee", "DuelingPistol", "ElephantGun", "Airhorn", "SpringBoots", "GolfCart", "RocketLauncher", "Landmine",
             "Electromagnet", "OrbitalLaser", "RocketDriver", "FreezeBomb", "SmokeBomb", "FlashCamera", "Thunderstorm", "Railgun",
-            "JumboBurger",
+            "JumboBurger", "Fireball", "Switcheroo", "Wall",
         };
 
         // Words players use for things whose item name looks different.

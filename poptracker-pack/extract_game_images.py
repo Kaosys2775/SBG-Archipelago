@@ -37,8 +37,13 @@ def export_matching(bundle: Path, is_wanted, destination_for) -> int:
 
 
 def main() -> int:
-    managers = next((GAME_DATA / "StreamingAssets" / "aa" / "StandaloneWindows64").glob("managers_assets_all_*.bundle"))
-    icons = export_matching(managers, lambda name: name.startswith(ICON_PREFIXES), lambda name: OUTPUT / f"{name}.png")
+    bundles = GAME_DATA / "StreamingAssets" / "aa" / "StandaloneWindows64"
+    # Item icons are in the shared bundle; a course added later keeps its icon in its own course bundle.
+    wanted = [*bundles.glob("managers_assets_all_*.bundle"), *bundles.glob("course*_assets_all_*.bundle")]
+    icons = sum(
+        export_matching(bundle, lambda name: name.startswith(ICON_PREFIXES), lambda name: OUTPUT / f"{name}.png")
+        for bundle in wanted
+    )
     print(f"icons: {icons}")
 
     thumbnails = export_matching(

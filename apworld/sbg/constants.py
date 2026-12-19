@@ -8,7 +8,7 @@ or existing seeds and trackers break.
 GAME_NAME = "Super Battle Golf"
 # Keep in step with archipelago.json and the mod's WorldVersionCheck. Bump it when items, locations or slot data change
 # in a way an older mod can't read; CHANGELOG.md records what each version added.
-WORLD_VERSION = "0.11.2"
+WORLD_VERSION = "0.11.3"
 
 # Item IDs count up from BASE_ID, location IDs likewise; the two spaces are independent.
 BASE_ID = 0x5B6000
@@ -134,6 +134,9 @@ ITEM_BOX_TYPES = (
     "Thunderstorm",
     "Railgun",
     "JumboBurger",
+    "Fireball",
+    "Switcheroo",
+    "Wall",
 )
 
 BOX_ITEM_PREFIX = "Item Box: "

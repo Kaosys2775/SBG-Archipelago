@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.11.3 (beta)
+
+Generate a new seed with this apworld to have Fireball, Switcheroo and Wall locked. Older 0.11 seeds keep working, with
+those three always allowed.
+
+- Fireball, Switcheroo and Wall have item box unlock items and consumable filler.
+- Mobility and jump boxes with none of their own items unlocked give what the ordinary boxes would, instead of an invalid item.
+- The tracker pack has icons for Lava and the three new items.
+
 ## 0.11.2 (beta)
 
 For game 1.5.0 and its December 18 update. Generate a new seed with this apworld to play Lava. Seeds from apworld 0.11.0

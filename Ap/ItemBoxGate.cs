@@ -27,9 +27,10 @@ namespace SbgArchipelago.Ap
         /// </summary>
         internal static bool IsAllowed(ItemType itemType)
         {
-            // Types with no unlock item (Fireball, Switcheroo and Wall from game 1.5.0) are never locked.
             string name = itemType.ToString();
-            return !IsRestricted || !HintResolver.BoxItemTypes.Contains(name) || Plugin.Client.Unlocks.IsBoxItemUnlocked(name);
+            return !IsRestricted
+                || !Plugin.Client.Settings.LockableBoxTypes.Contains(name)
+                || Plugin.Client.Unlocks.IsBoxItemUnlocked(name);
         }
 
         /// <summary>
@@ -52,7 +53,11 @@ namespace SbgArchipelago.Ap
             List<ItemType> types = AllItemTypes();
             var allowed = types.Select(IsAllowed).ToList();
             var poolWeights = types.Select(pool.GetSpawnChanceWeight).ToList();
-            IReadOnlyList<float> fallback = IsMobilitySpawner(spawner) ? null : OrdinaryPoolsWeights(spawner, types);
+            // The mobility and jump boxes hold few items; with none of them unlocked they give what the ordinary boxes would.
+            ItemSpawnerSettings fallbackSpawner = IsMobilitySpawner(spawner) || IsJumpSpawner(spawner)
+                ? SingletonNetworkBehaviour<MatchSetupRules>.Instance.itemSpawnerSettings
+                : spawner;
+            IReadOnlyList<float> fallback = OrdinaryPoolsWeights(fallbackSpawner, types);
             IReadOnlyList<float> effective = ItemBoxOdds.EffectiveWeights(poolWeights, allowed, fallback);
 
             var weighted = types.Select((type, index) => new KeyValuePair<ItemType, float>(type, effective[index])).ToList();
@@ -71,6 +76,12 @@ namespace SbgArchipelago.Ap
         {
             return SingletonNetworkBehaviour<MatchSetupRules>.HasInstance
                 && spawner == SingletonNetworkBehaviour<MatchSetupRules>.Instance.mobilityItemSpawnerSettings;
+        }
+
+        private static bool IsJumpSpawner(ItemSpawnerSettings spawner)
+        {
+            return SingletonNetworkBehaviour<MatchSetupRules>.HasInstance
+                && spawner == SingletonNetworkBehaviour<MatchSetupRules>.Instance.jumpItemSpawnerSettings;
         }
 
         // Each item's weight added up over the ahead-of-ball pool and every position pool of the same spawner.

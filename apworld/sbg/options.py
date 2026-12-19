@@ -676,7 +676,7 @@ class SoloItemPool(Range):
 class SoloItemWeights(OptionDict):
     """The odds of each item in the custom solo pool (solo_item_pool 0), as relative weights, for example
     ``{Coffee: 10, Railgun: 2}``. Items you leave out keep the average of the game's pools; a weight of 0 removes an item.
-    Item boxes still only give items you have unlocked. Item names are the game's: Coffee, DuelingPistol, ElephantGun, Airhorn, SpringBoots, GolfCart, RocketLauncher, Landmine, Electromagnet, OrbitalLaser, RocketDriver, FreezeBomb, SmokeBomb, FlashCamera, Thunderstorm, Railgun, JumboBurger.
+    Item boxes still only give items you have unlocked. Item names are the game's: Coffee, DuelingPistol, ElephantGun, Airhorn, SpringBoots, GolfCart, RocketLauncher, Landmine, Electromagnet, OrbitalLaser, RocketDriver, FreezeBomb, SmokeBomb, FlashCamera, Thunderstorm, Railgun, JumboBurger, Fireball, Switcheroo, Wall.
     """
 
     display_name = "Solo Item Weights"

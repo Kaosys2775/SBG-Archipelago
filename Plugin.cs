@@ -22,7 +22,7 @@ namespace SbgArchipelago
     {
         public const string GUID = "com.sbg.archipelago";
         public const string NAME = "SBG-Archipelago";
-        public const string VERSION = "0.11.2";
+        public const string VERSION = "0.11.3";
 
         private const string SECTION_CONNECTION = "Connection";
         private const string SECTION_GENERAL = "General";

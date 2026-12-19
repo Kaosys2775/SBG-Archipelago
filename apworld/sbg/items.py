@@ -1,6 +1,6 @@
 """Item names, IDs and classifications.
 
-IDs come from the position in ``_ORDERED_ITEM_NAMES``, except for the Lava items, which have fixed IDs. Do not reorder or
+IDs come from the position in ``_ORDERED_ITEM_NAMES``, except for the items game 1.5.0 added, which have fixed IDs. Do not reorder or
 insert; a changed order needs a new WORLD_VERSION.
 """
 
@@ -132,7 +132,10 @@ def hole_item_name(hole: HoleInfo) -> str:
 
 UNLOCKABLE_ANGLES: tuple[int, ...] = tuple(range(MIN_UNLOCKABLE_ANGLE, MAX_ANGLE + 1, ANGLE_STEP))
 
-# Game 1.5.0 added Lava. It is kept out of the ordered list, which would otherwise shift the IDs of every later item.
+# Game 1.5.0 added Lava and three item box types. They are kept out of the ordered list, which would otherwise shift the IDs
+# of every later item.
+_ADDED_BOX_TYPES = ("Fireball", "Switcheroo", "Wall")
+_ORDERED_BOX_TYPES = tuple(item_type for item_type in ITEM_BOX_TYPES if item_type not in _ADDED_BOX_TYPES)
 _ADDED_COURSE = "Lava"
 _ORDERED_COURSES = tuple(course for course in COURSE_NAMES if course != _ADDED_COURSE)
 _ORDERED_HOLES = tuple(hole for hole in HOLES if hole.course != _ADDED_COURSE)
@@ -143,7 +146,7 @@ _ORDERED_ITEM_NAMES: tuple[str, ...] = (
     FREE_AIM_ITEM_NAME,
     POWER_CAP_ITEM_NAME,
     *(course_item_name(course) for course in _ORDERED_COURSES),
-    *(box_item_name(item_type) for item_type in ITEM_BOX_TYPES),
+    *(box_item_name(item_type) for item_type in _ORDERED_BOX_TYPES),
     OVERCHARGE_ITEM_NAME,
     *_ORIGINAL_TRAP_WEIGHT_OPTIONS,
     # Appended after everything else so the IDs of earlier items never change.
@@ -156,13 +159,15 @@ _ORDERED_ITEM_NAMES: tuple[str, ...] = (
     PLAYER_SPEED_ITEM_NAME,
     WIND_ITEM_NAME,
     # Appended in 0.11, so the IDs of everything before them stay put.
-    *(consumable_item_name(item_type) for item_type in ITEM_BOX_TYPES),
+    *(consumable_item_name(item_type) for item_type in _ORDERED_BOX_TYPES),
     *(box_lock_hole_item_name(hole) for hole in _ORDERED_HOLES),
     *(box_lock_course_item_name(course) for course in _ORDERED_COURSES),
 )
 
 # The same IDs apworld 0.12 gives these items. The gaps belong to items this version does not have.
 _ADDED_COURSE_ID = BASE_ID + 243
+_ADDED_BOX_ID = BASE_ID + 244
+_ADDED_CONSUMABLE_ID = BASE_ID + 265
 _ADDED_HOLE_ID = BASE_ID + 247
 _ADDED_BOX_LOCK_HOLE_ID = BASE_ID + 268
 _ADDED_BOX_LOCK_COURSE_ID = BASE_ID + 286
@@ -171,6 +176,8 @@ _ADDED_BOX_LOCK_COURSE_ID = BASE_ID + 286
 ITEM_NAME_TO_ID: dict[str, int] = {
     **{name: BASE_ID + index for index, name in enumerate(_ORDERED_ITEM_NAMES)},
     course_item_name(_ADDED_COURSE): _ADDED_COURSE_ID,
+    **{box_item_name(item_type): _ADDED_BOX_ID + index for index, item_type in enumerate(_ADDED_BOX_TYPES)},
+    **{consumable_item_name(item_type): _ADDED_CONSUMABLE_ID + index for index, item_type in enumerate(_ADDED_BOX_TYPES)},
     **{hole_item_name(hole): _ADDED_HOLE_ID + index for index, hole in enumerate(_ADDED_HOLES)},
     **{box_lock_hole_item_name(hole): _ADDED_BOX_LOCK_HOLE_ID + index for index, hole in enumerate(_ADDED_HOLES)},
     box_lock_course_item_name(_ADDED_COURSE): _ADDED_BOX_LOCK_COURSE_ID,

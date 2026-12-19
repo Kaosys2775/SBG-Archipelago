@@ -1,6 +1,6 @@
 {
     "name": "SBG_Archipelago",
-    "version_number": "0.11.2",
+    "version_number": "0.11.3",
     "website_url": "https://github.com/Kaosys2775/SBG-Archipelago",
     "description": "Archipelago multiworld randomizer for Super Battle Golf: locked angles, power, holes, dive and jump, hints, traps and buffs.",
     "dependencies": [

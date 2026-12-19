@@ -76,9 +76,8 @@ namespace SbgArchipelago.Ap
         // the game lists.
         private static readonly int[] PoolIndices = { 1, 2, 3, 4, 6, 5, 0 };
 
-        // The mobility and jump boxes have their own pool and no fallback; the others fall back on each other.
+        // The mobility boxes have their own pool; every pool falls back on the ordinary ones.
         private const int MOBILITY_POOL = 5;
-        private const int JUMP_POOL = 6;
         private const int LAST_POSITION_POOL = 4;
         // A key for the custom solo pool in the table of effective weights; the game's pools are 0 to 6.
         private const int SOLO_POOL = -1;
@@ -109,8 +108,7 @@ namespace SbgArchipelago.Ap
             foreach (int pool in PoolIndices)
             {
                 List<float> own = types.Select(type => pool == MOBILITY_POOL ? CustomItemPools.MobilityWeight(type) : rules.GetWeight(pool, type)).ToList();
-                bool isOwnSpawner = pool == MOBILITY_POOL || pool == JUMP_POOL;
-                result[pool] = ItemBoxOdds.EffectiveWeights(own, allowed, isOwnSpawner ? null : ordinarySums);
+                result[pool] = ItemBoxOdds.EffectiveWeights(own, allowed, ordinarySums);
             }
 
             if (Plugin.Client.Settings.SoloItemPool == 0)

@@ -73,7 +73,7 @@ COURSE_STYLE = {
 DEFAULT_COURSE_STYLE = ("??", (90, 90, 90))
 # Where extract_game_images.py puts the game's own icons, and the few item boxes the game names differently.
 GAME_IMAGES = PACK_ROOT / "static" / "game_images"
-BOX_GAME_ICON_NAMES = {"Electromagnet": "Magnet", "FlashCamera": "FlashbangCamera"}
+BOX_GAME_ICON_NAMES = {"Electromagnet": "Magnet", "FlashCamera": "FlashbangCamera", "Fireball": "FireBall", "Wall": "WallStaff"}
 UNLOCK_COLOR = (70, 70, 90)
 POWER_COLOR = (200, 60, 60)
 BOX_COLOR = (150, 90, 170)

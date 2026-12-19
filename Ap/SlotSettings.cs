@@ -78,6 +78,10 @@ namespace SbgArchipelago.Ap
         private const string KEY_PAR_TIME = "par_time";
         private const string KEY_SIDESPIN_MODE = "sidespin_mode";
         private const string KEY_BOX_LOCK_MODE = "box_lock_mode";
+        private const string KEY_BOX_ITEM_TYPES = "box_item_types";
+
+        // Game 1.5.0 types. Apworlds older than 0.11.3 have no unlock item for them.
+        private static readonly string[] LaterBoxTypes = { "Fireball", "Switcheroo", "Wall" };
         private const string KEY_HOLE_BOX_ITEMS = "hole_box_items";
         private const string KEY_SOLO_ITEM_WEIGHTS = "solo_item_weights";
         private const string KEY_RESTRICT_ANGLES = "restrict_angles";
@@ -109,6 +113,11 @@ namespace SbgArchipelago.Ap
         internal RuleMode SidespinMode { get; private set; }
 
         internal BoxLockMode BoxLockMode { get; private set; }
+
+        /// <summary>
+        /// The item types the seed has unlock items for. Any other type is never locked.
+        /// </summary>
+        internal ISet<string> LockableBoxTypes { get; private set; }
 
         /// <summary>
         /// The item that unlocks the boxes on each hole, indexed by global index; empty where boxes are not locked.
@@ -309,6 +318,7 @@ namespace SbgArchipelago.Ap
                 SidespinMode = (RuleMode)Convert.ToInt32(Require(slotData, KEY_SIDESPIN_MODE)),
                 BoxLockMode = (BoxLockMode)Convert.ToInt32(Require(slotData, KEY_BOX_LOCK_MODE)),
                 HoleBoxItems = ReadStrings(Require(slotData, KEY_HOLE_BOX_ITEMS)),
+                LockableBoxTypes = ReadBoxTypes(Read(slotData, KEY_BOX_ITEM_TYPES)),
                 SoloItemWeights = ReadWeights(Require(slotData, KEY_SOLO_ITEM_WEIGHTS)),
                 RestrictAngles = Convert.ToBoolean(Require(slotData, KEY_RESTRICT_ANGLES)),
                 RestrictPower = Convert.ToBoolean(Require(slotData, KEY_RESTRICT_POWER)),
@@ -332,6 +342,11 @@ namespace SbgArchipelago.Ap
                 UnlockMode = (UnlockMode)Convert.ToInt32(Require(slotData, KEY_UNLOCK_MODE)),
                 HoleAccessItems = ReadStrings(Require(slotData, KEY_HOLE_ACCESS_ITEMS)),
             };
+        }
+
+        private static HashSet<string> ReadBoxTypes(object value)
+        {
+            return new HashSet<string>(value != null ? ReadStrings(value) : HintResolver.BoxItemTypes.Except(LaterBoxTypes));
         }
 
         // Lists arrive as arrays of JSON tokens when read from the server or a save file, and as plain lists in tests.

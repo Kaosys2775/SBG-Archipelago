@@ -579,6 +579,8 @@ class SbgWorld(World):
         """Everything the in-game mod needs to know about this seed."""
         return {
             "world_version": WORLD_VERSION,
+            # The item types this seed can lock. The mod leaves any other type free.
+            "box_item_types": list(ITEM_BOX_TYPES),
             # The ids of every chosen win condition; all of them must be met.
             "goals": sorted(GOAL_IDS_BY_NAME[name] for name in (set(self.options.goals.value) or {DEFAULT_GOAL_NAME})),
             # The data storage key the mod keeps the goal progress in, for the tracker to read.
